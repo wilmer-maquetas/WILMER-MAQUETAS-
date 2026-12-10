@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>MaquetaStudio — Control de Clientes y Maquetas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Scrollbars sutiles */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mejoras de compatibilidad para iPhone / iOS Safari */
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important; /* Evita el zoom automático de iOS al tocar campos */
+      }
+    }
+
+    /* =====================================================================
+       MODO OSCURO GLOBAL (Mantiene intactos los colores de clientes)
+       ===================================================================== */
+    html.dark {
+      color-scheme: dark;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    html.dark ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/90 {
+      background-color: #111827;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/60,
+    html.dark .bg-slate-50\/50,
+    html.dark .bg-slate-50\/80 {
+      background-color: #1e293b;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1e293b;
+    }
+    html.dark .bg-slate-100 .bg-white {
+      background-color: #334155;
+    }
+    html.dark .bg-slate-200\/80 {
+      background-color: #334155;
+      color: #e2e8f0;
+    }
+    html.dark .bg-slate-900 {
+      background-color: #334155;
+    }
+    html.dark .hover\:bg-slate-800:hover {
+      background-color: #475569;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-white:hover {
+      background-color: #263349;
+    }
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/70,
+    html.dark .hover\:bg-indigo-50:hover,
+    html.dark .hover\:bg-indigo-50\/40:hover {
+      background-color: rgba(99, 102, 241, 0.16);
+    }
+    html.dark .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.15);
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.15);
+    }
+    html.dark .bg-sky-50 {
+      background-color: rgba(14, 165, 233, 0.15);
+    }
+    html.dark .bg-violet-50 {
+      background-color: rgba(139, 92, 246, 0.15);
+    }
+    html.dark .bg-rose-50,
+    html.dark .hover\:bg-rose-50:hover {
+      background-color: rgba(244, 63, 94, 0.15);
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80 {
+      border-color: #273449;
+    }
+    html.dark .border-slate-100 {
+      border-color: #1e293b;
+    }
+    html.dark .border-indigo-100,
+    html.dark .border-indigo-200 {
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    html.dark .border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    html.dark .border-sky-200 {
+      border-color: rgba(14, 165, 233, 0.3);
+    }
+    html.dark .border-violet-200 {
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+    html.dark .border-rose-200 {
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc;
+    }
+    html.dark .text-slate-800 {
+      color: #e2e8f0;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8;
+    }
+    html.dark .text-slate-400 {
+      color: #64748b;
+    }
+    html.dark .hover\:text-slate-900:hover {
+      color: #f8fafc;
+    }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-800,
+    html.dark .text-indigo-900 {
+      color: #a5b4fc;
+    }
+    html.dark .text-emerald-700 {
+      color: #34d399;
+    }
+    html.dark .text-amber-700 {
+      color: #fbbf24;
+    }
+    html.dark .text-sky-700 {
+      color: #38bdf8;
+    }
+    html.dark .text-violet-700 {
+      color: #c4b5fd;
+    }
+    html.dark .ring-indigo-200 {
+      --tw-ring-color: rgba(99, 102, 241, 0.4);
+    }
+    html.dark .ring-slate-900 {
+      --tw-ring-color: #f8fafc;
+    }
+    html.dark .ring-offset-2,
+    html.dark .ring-offset-1 {
+      --tw-ring-offset-color: #111827;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #f1f5f9;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Contenedor principal de la app -->
+  <div id="app" class="min-h-[100dvh] flex flex-col lg:flex-row">
+
+    <!-- Overlay móvil para sidebar -->
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- BARRA LATERAL (SIDEBAR) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-[100dvh] w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <!-- Logo / Cabecera -->
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-slate-900 leading-tight text-base">MaquetaStudio</h1>
+            <p class="text-xs text-slate-500">Control de Clientes</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Acciones principales -->
+      <div class="p-4 space-y-2 border-b border-slate-100">
+        <button id="nav-calendar-btn" onclick="openCalendarView()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-50 text-indigo-700">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Calendario</span>
+        </button>
+        <button id="nav-stats-btn" onclick="openStatsView()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Ingresos y Estadísticas</span>
+        </button>
+        <button onclick="openNewClientModal()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200 transition-all active:scale-[0.98]">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Nuevo Cliente</span>
+        </button>
+      </div>
+
+      <!-- Buscador rápido -->
+      <div class="px-4 pt-4 pb-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="client-search" type="text" placeholder="Buscar cliente..." oninput="renderSidebarClients()" class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" />
+        </div>
+      </div>
+
+      <!-- Lista de clientes -->
+      <div class="px-4 py-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Clientes</span>
+        <span id="clients-count" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div id="sidebar-clients-list" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <!-- Respaldo manual (Exportar / Importar) -->
+      <div class="px-3 py-2 border-t border-slate-100 flex items-center gap-1.5">
+        <button onclick="exportBackup()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-colors" title="Descargar copia de seguridad">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Exportar</span>
+        </button>
+        <button onclick="document.getElementById('import-backup-input').click()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-colors" title="Restaurar copia de seguridad">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Importar</span>
+        </button>
+        <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+      </div>
+
+      <!-- Estado de sincronización y modo oscuro -->
+      <div class="p-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-status">Conectando...</span>
+        </div>
+        <button id="theme-toggle-sidebar" onclick="toggleDarkMode()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors" title="Cambiar modo oscuro / claro">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <span>Oscuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Barra superior móvil -->
+      <header class="lg:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <button onclick="toggleSidebar(true)" class="p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <span id="mobile-header-title" class="font-semibold text-slate-900 truncate px-2">Calendario</span>
+        <div class="flex items-center gap-1 -mr-2">
+          <button id="theme-toggle-mobile" onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100" title="Cambiar tema">
+            <i data-lucide="moon" class="w-5 h-5"></i>
+          </button>
+          <button onclick="openNewClientModal()" class="p-2 rounded-xl text-indigo-600 hover:bg-indigo-50" title="Nuevo cliente">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Área dinámica -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <!-- Cargando inicial -->
+        <div id="initial-loader" class="flex flex-col items-center justify-center py-24 text-slate-400">
+          <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+          <p class="text-sm font-medium">Cargando tu espacio de trabajo...</p>
+        </div>
+
+        <!-- VISTA 1: CALENDARIO -->
+        <section id="view-calendar" class="hidden fade-in space-y-6">
+          <!-- Cabecera del calendario -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Calendario de Maquetas</h2>
+              <p class="text-sm text-slate-500">Fechas de inicio y entrega sincronizadas automáticamente</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <!-- Selector Mensual / Anual -->
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                <button id="btn-mode-month" onclick="setCalendarMode('month')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-slate-900 shadow-xs">
+                  Vista Mensual
+                </button>
+                <button id="btn-mode-year" onclick="setCalendarMode('year')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                  Vista Anual (12 meses)
+                </button>
+              </div>
+
+              <!-- Controles de navegación de fecha -->
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                <button onclick="navigateCalendar(-1)" class="p-1.5 rounded-lg hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="Anterior">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="calendar-period-label" class="px-3 text-sm font-semibold text-slate-800 min-w-[130px] text-center capitalize"></span>
+                <button onclick="navigateCalendar(1)" class="p-1.5 rounded-lg hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="Siguiente">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <button onclick="goToToday()" class="px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                Hoy
+              </button>
+            </div>
+          </div>
+
+          <!-- Leyenda de clientes activos en el período -->
+          <div id="calendar-legend" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <!-- Renderizado dinámico -->
+          </div>
+
+          <!-- Contenedor del calendario (Mensual o Anual) -->
+          <div id="calendar-container" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <!-- Renderizado dinámico -->
+          </div>
+        </section>
+
+        <!-- VISTA 1.5: INGRESOS Y ESTADÍSTICAS -->
+        <section id="view-stats" class="hidden fade-in space-y-6">
+          <!-- Cabecera y filtros -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Ingresos y Estadísticas</h2>
+              <p class="text-sm text-slate-500">Resumen financiero y control de avance de tus maquetas</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                <span class="text-xs font-semibold text-slate-500">Agrupar por:</span>
+                <select id="stats-date-basis" onchange="renderStatsView()" class="text-sm font-medium text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                  <option value="endDate">Fecha de finalización</option>
+                  <option value="startDate">Fecha de comienzo</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                <button onclick="changeStatsYear(-1)" class="p-1.5 rounded-lg hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="Año anterior">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="stats-year-label" class="px-3 text-sm font-bold text-slate-800 min-w-[64px] text-center"></span>
+                <button onclick="changeStatsYear(1)" class="p-1.5 rounded-lg hover:bg-white hover:shadow-xs text-slate-600 transition-all" title="Año siguiente">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjetas KPI -->
+          <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Renderizado dinámico -->
+          </div>
+
+          <!-- Gráfico visual de ingresos mensuales -->
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Ingresos por Mes</h3>
+                <p class="text-xs text-slate-500">Comparativa mensual de Enero a Diciembre</p>
+              </div>
+              <span id="stats-chart-total" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full"></span>
+            </div>
+            <div id="stats-bar-chart" class="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-52 pt-6">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+
+          <!-- Tabla desglose mes a mes -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100">
+              <h3 class="text-base font-bold text-slate-900">Desglose Mensual (Enero – Diciembre)</h3>
+              <p class="text-xs text-slate-500">Haz clic en cualquier mes con actividad para ver sus clientes y maquetas</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Mes</th>
+                    <th class="py-3 px-4 text-right">Ingresos ($)</th>
+                    <th class="py-3 px-4 text-center">Total</th>
+                    <th class="py-3 px-4 text-center">Pendientes</th>
+                    <th class="py-3 px-4 text-center">En proceso</th>
+                    <th class="py-3 px-4 text-center">Finalizadas / Entregadas</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-monthly-table" class="divide-y divide-slate-100 text-sm">
+                  <!-- Renderizado dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Control rápido de estados -->
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Control Rápido de Estados</h3>
+                <p class="text-xs text-slate-500">Filtra y actualiza el estado de tus maquetas con un clic</p>
+              </div>
+              <div id="stats-status-filters" class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <!-- Renderizado dinámico -->
+              </div>
+            </div>
+            <div id="stats-quick-list" class="space-y-2.5">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: FICHA DEL CLIENTE -->
+        <section id="view-client" class="hidden fade-in space-y-6">
+          <!-- Cabecera de la ficha del cliente -->
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-400 mb-1.5">
+                  <button onclick="openCalendarView()" class="hover:text-indigo-600 flex items-center gap-1 transition-colors">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Volver al calendario</span>
+                  </button>
+                  <span>•</span>
+                  <span>Ficha de Cliente</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <input id="client-name-input" type="text" placeholder="Nombre del cliente..." class="text-2xl sm:text-3xl font-bold text-slate-900 bg-transparent border-b-2 border-transparent hover:border-slate-200 focus:border-indigo-500 focus:outline-none flex-1 min-w-[200px] py-0.5 transition-colors" />
+                  <!-- Selector de Estado -->
+                  <select id="client-status-select" class="px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En proceso">En proceso</option>
+                    <option value="Finalizada">Finalizada</option>
+                    <option value="Entregada">Entregada</option>
+                  </select>
+                </div>
+                <!-- Selector de color y resumen de fechas -->
+                <div class="mt-3 flex flex-wrap items-center gap-4">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-medium text-slate-500">Color en calendario:</span>
+                    <div id="color-picker-presets" class="flex flex-wrap items-center gap-1.5"></div>
+                  </div>
+                  <div id="client-date-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    <span>Sin fechas asignadas</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="saveCurrentClient()" id="btn-save-client" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-all active:scale-[0.98]">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>Guardar Cambios</span>
+                </button>
+                <button onclick="confirmDeleteCurrentClient()" class="p-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition-all" title="Eliminar cliente">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pestañas de la ficha -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+              <button onclick="switchClientTab('specs')" id="tab-btn-specs" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-50 text-indigo-700">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                <span>Especificaciones de la Maqueta</span>
+              </button>
+              <button onclick="switchClientTab('chat')" id="tab-btn-chat" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+                <span>Chat de Notas e Imágenes</span>
+                <span id="badge-chat-count" class="text-xs bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+              </button>
+              <button onclick="switchClientTab('receipts')" id="tab-btn-receipts" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>Comprobantes y Capturas</span>
+                <span id="badge-receipts-count" class="text-xs bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PESTAÑA A: ESPECIFICACIONES DE LA MAQUETA -->
+          <div id="tab-panel-specs" class="space-y-6 fade-in">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i>
+                <span>Datos Fijos de la Maqueta</span>
+              </h3>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Tipo de maqueta -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tipo de maqueta</label>
+                  <select id="spec-type" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <option value="">Seleccionar tipo...</option>
+                    <option value="Universidad">Universidad</option>
+                    <option value="Profesional">Profesional</option>
+                    <option value="Materia">Materia</option>
+                    <option value="Tesis">Tesis</option>
+                    <option value="Concurso / Exhibición">Concurso / Exhibición</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+
+                <!-- Universidad, profesional o materia -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Universidad, profesional o materia</label>
+                  <input id="spec-institution" type="text" placeholder="Ej. LUZ - Diseño Arquitectónico IV" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Fecha de comienzo -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Fecha de comienzo</label>
+                  <input id="spec-startDate" type="date" onchange="updateDateBadgePreview()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Fecha de finalización -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Fecha de finalización</label>
+                  <input id="spec-endDate" type="date" onchange="updateDateBadgePreview()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Tiempo de la defensa de tesis -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tiempo de la defensa de tesis</label>
+                  <input id="spec-thesisDefense" type="text" placeholder="Ej. 15 de Julio, 10:00 AM" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Precio numérico -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Precio ($)</label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">$</span>
+                    <input id="spec-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium" />
+                  </div>
+                </div>
+
+                <!-- Escala -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Escala</label>
+                  <input id="spec-scale" type="text" placeholder="Ej. 1:50, 1:100, 1:200" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Medidas -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Medidas</label>
+                  <input id="spec-dimensions" type="text" placeholder="Ej. 60 x 80 cm" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Tipo de marco -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tipo de marco</label>
+                  <input id="spec-frameType" type="text" placeholder="Ej. Madera pino negro, Acrílico..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Tipo de base -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tipo de base</label>
+                  <input id="spec-baseType" type="text" placeholder="Ej. MDF 9mm, Madera balsa..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Paleta de colores -->
+                <div class="md:col-span-2 lg:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Paleta de colores</label>
+                  <input id="spec-colorPalette" type="text" placeholder="Ej. Monocromática blanca, madera natural y gris concreto..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+
+                <!-- Materiales -->
+                <div class="md:col-span-2 lg:col-span-1">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Materiales</label>
+                  <textarea id="spec-materials" rows="3" placeholder="Cartón gris, acetato, cartulina sulfatada..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-y"></textarea>
+                </div>
+
+                <!-- Materiales especiales -->
+                <div class="md:col-span-2 lg:col-span-1">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Materiales especiales</label>
+                  <textarea id="spec-specialMaterials" rows="3" placeholder="Luces LED cálidas, resina epóxica, vegetación..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-y"></textarea>
+                </div>
+
+                <!-- Técnicas especiales -->
+                <div class="md:col-span-2 lg:col-span-1">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Técnicas especiales en la maqueta</label>
+                  <textarea id="spec-specialTechniques" rows="3" placeholder="Corte láser, impresión 3D, curvas de nivel..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-y"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Casillas personalizadas dinámicas -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="plus-square" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Casillas Personalizadas</span>
+                  </h3>
+                  <p class="text-xs text-slate-500">Agrega cualquier campo extra que necesites para esta maqueta</p>
+                </div>
+                <button onclick="addCustomField()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-all active:scale-[0.98]">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Agregar nueva casilla</span>
+                </button>
+              </div>
+
+              <div id="custom-fields-container" class="space-y-3">
+                <!-- Renderizado dinámico -->
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA B: CHAT DE NOTAS E IMÁGENES -->
+          <div id="tab-panel-chat" class="hidden fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[650px] max-h-[75vh]">
+              <!-- Cabecera del chat -->
+              <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Chat de Notas y Referencias</h3>
+                  <p class="text-xs text-slate-500">Escribe notas rápidas, pega capturas (Ctrl+V) o adjunta imágenes</p>
+                </div>
+              </div>
+
+              <!-- Mensajes -->
+              <div id="chat-messages-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/60">
+                <!-- Renderizado dinámico -->
+              </div>
+
+              <!-- Vista previa de imagen adjunta antes de enviar -->
+              <div id="chat-image-preview-bar" class="hidden px-4 py-2.5 bg-indigo-50/70 border-t border-indigo-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <img id="chat-image-preview-thumb" src="" alt="Vista previa" class="w-12 h-12 object-cover rounded-lg border border-indigo-200 bg-white" />
+                  <span class="text-xs font-medium text-indigo-800">Imagen lista para enviar</span>
+                </div>
+                <button onclick="clearChatImage()" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-100">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Input del chat -->
+              <form onsubmit="handleSendChatMessage(event)" class="p-3 sm:p-4 border-t border-slate-200 bg-white rounded-b-2xl flex items-end gap-2">
+                <input id="chat-file-input" type="file" accept="image/*" class="hidden" onchange="handleChatFileSelect(event)" />
+                <button type="button" onclick="document.getElementById('chat-file-input').click()" class="p-2.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-all shrink-0" title="Adjuntar imagen">
+                  <i data-lucide="image-plus" class="w-5 h-5"></i>
+                </button>
+                <textarea id="chat-text-input" rows="1" placeholder="Escribe una nota o pega una imagen aquí..." onkeydown="handleChatKeydown(event)" onpaste="handleChatPaste(event)" class="flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none max-h-32"></textarea>
+                <button type="submit" id="btn-send-chat" class="p-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-sm transition-all shrink-0">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span class="hidden sm:inline">Enviar</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- PESTAÑA C: COMPROBANTES DE PAGO Y CAPTURAS -->
+          <div id="tab-panel-receipts" class="hidden fade-in space-y-6">
+            <!-- Formulario de subida -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-600"></i>
+                <span>Subir Comprobante o Captura</span>
+              </h3>
+              <form onsubmit="handleUploadReceipt(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Categoría</label>
+                  <select id="receipt-category" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <option value="Comprobante de pago">Comprobante de pago</option>
+                    <option value="Captura / Referencia">Captura / Referencia</option>
+                    <option value="Avance">Avance</option>
+                  </select>
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Título o descripción</label>
+                  <input id="receipt-title" type="text" required placeholder="Ej. Abono 50%, Referencia fachada..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Archivo de imagen</label>
+                  <input id="receipt-file" type="file" accept="image/*" required class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                </div>
+                <div class="md:col-span-2">
+                  <button type="submit" id="btn-upload-receipt" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Subir</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Filtros y galería -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <h3 class="text-base font-bold text-slate-900">Galería del Cliente</h3>
+                <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+                  <button onclick="setReceiptFilter('all')" id="filter-receipt-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all">Todos</button>
+                  <button onclick="setReceiptFilter('Comprobante de pago')" id="filter-receipt-pago" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Comprobantes de pago</button>
+                  <button onclick="setReceiptFilter('Captura / Referencia')" id="filter-receipt-captura" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Capturas / Referencias</button>
+                  <button onclick="setReceiptFilter('Avance')" id="filter-receipt-avance" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Avances</button>
+                </div>
+              </div>
+
+              <div id="receipts-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Renderizado dinámico -->
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO CLIENTE -->
+  <div id="modal-new-client" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Nuevo Cliente</h3>
+        <button onclick="closeNewClientModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleCreateClient(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Nombre del cliente *</label>
+          <input id="new-client-name" type="text" required placeholder="Ej. María González" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Tipo de maqueta</label>
+          <select id="new-client-type" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="Universidad">Universidad</option>
+            <option value="Profesional">Profesional</option>
+            <option value="Materia">Materia</option>
+            <option value="Tesis">Tesis</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Precio ($)</label>
+            <input id="new-client-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Estado</label>
+            <select id="new-client-status" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="Pendiente">Pendiente</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Finalizada">Finalizada</option>
+              <option value="Entregada">Entregada</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Fecha comienzo</label>
+            <input id="new-client-start" type="date" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Fecha finalización</label>
+            <input id="new-client-end" type="date" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Color en el calendario</label>
+          <div id="new-client-colors" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeNewClientModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" id="btn-create-client" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">Crear Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE DÍA (VISTA ANUAL / MENSUAL) -->
+  <div id="modal-day-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" onclick="if(event.target === this) closeDayDetailModal()">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="day-detail-title" class="text-base font-bold text-slate-900 capitalize"></h3>
+        <button onclick="closeDayDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="day-detail-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN PERSONALIZADA (SIN alert/confirm) -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 fade-in">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">¿Estás seguro?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PARA IMÁGENES -->
+  <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm" onclick="if(event.target === this) closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <img id="lightbox-img" src="" alt="Vista ampliada" class="max-w-full max-h-[80vh] rounded-xl shadow-2xl object-contain" />
+      <p id="lightbox-caption" class="mt-3 text-sm text-white/90 font-medium text-center"></p>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE TOASTS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LÓGICA DE LA APLICACIÓN + FIREBASE (CARGA DINÁMICA SEGURA PARA iOS) -->
+  <script type="module">
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO GLOBAL
+    // =========================================================================
+    // Paleta exacta solicitada (12 vibrantes + Negro)
+    const PRESET_COLORS = [
+      { name: 'Naranja Intenso', hex: '#FF5A00' },
+      { name: 'Naranja', hex: '#FF9700' },
+      { name: 'Amarillo', hex: '#FFCC00' },
+      { name: 'Morado', hex: '#563CF3' },
+      { name: 'Azul', hex: '#2495FF' },
+      { name: 'Celeste', hex: '#00DBEE' },
+      { name: 'Rojo', hex: '#F6042E' },
+      { name: 'Rosa', hex: '#FF62D7' },
+      { name: 'Rosa Pastel', hex: '#FEBAFF' },
+      { name: 'Verde Oscuro', hex: '#008A63' },
+      { name: 'Verde', hex: '#6CC238' },
+      { name: 'Verde Claro', hex: '#A6FE5A' },
+      { name: 'Negro', hex: '#000000' }
+    ];
+
+    const STATUS_LIST = ['Pendiente', 'En proceso', 'Finalizada', 'Entregada'];
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const WEEKDAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'maqueta-studio-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let fs = null; // Funciones de Firestore cargadas dinámicamente
+
+    // Helpers seguros para iOS Safari (evita fallos si Lucide o crypto.randomUUID no están disponibles)
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('No se pudieron renderizar iconos:', e);
+      }
+    }
+
+    function generateId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+    }
+
+    const state = {
+      clients: [],
+      notes: [],
+      receipts: [],
+      activeView: 'calendar', // 'calendar' | 'stats' | 'client'
+      calendarMode: 'month',  // 'month' | 'year'
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(), // 0-11
+      statsYear: new Date().getFullYear(),
+      statsStatusFilter: 'Todas',
+      expandedStatsMonth: null,
+      selectedClientId: null,
+      activeClientTab: 'specs', // 'specs' | 'chat' | 'receipts'
+      receiptFilter: 'all',
+      editingCustomFields: [],
+      editingColor: PRESET_COLORS[0].hex,
+      newClientColor: PRESET_COLORS[0].hex,
+      pendingChatImage: null,
+      confirmCallback: null,
+      darkMode: false
+    };
+
+    // =========================================================================
+    // PERSISTENCIA LOCAL PERMANENTE (IndexedDB para uso en PC / navegador)
+    // =========================================================================
+    const LOCAL_DB_NAME = 'MaquetaStudioLocalDB';
+    const LOCAL_DB_STORE = 'appData';
+
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('IndexedDB no disponible'));
+          return;
+        }
+        const req = indexedDB.open(LOCAL_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(LOCAL_DB_STORE)) {
+            idb.createObjectStore(LOCAL_DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalState() {
+      try {
+        const idb = await openLocalDB();
+        await new Promise((resolve, reject) => {
+          const tx = idb.transaction(LOCAL_DB_STORE, 'readwrite');
+          const store = tx.objectStore(LOCAL_DB_STORE);
+          store.put(state.clients, 'clients');
+          store.put(state.notes, 'notes');
+          store.put(state.receipts, 'receipts');
+          store.put(state.darkMode, 'darkMode');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn('No se pudo guardar en la base de datos local:', err);
+      }
+    }
+
+    async function loadLocalState() {
+      try {
+        const idb = await openLocalDB();
+        const data = await new Promise((resolve, reject) => {
+          const tx = idb.transaction(LOCAL_DB_STORE, 'readonly');
+          const store = tx.objectStore(LOCAL_DB_STORE);
+          const res = {};
+          store.get('clients').onsuccess = (e) => { res.clients = e.target.result; };
+          store.get('notes').onsuccess = (e) => { res.notes = e.target.result; };
+          store.get('receipts').onsuccess = (e) => { res.receipts = e.target.result; };
+          store.get('darkMode').onsuccess = (e) => { res.darkMode = e.target.result; };
+          tx.oncomplete = () => resolve(res);
+          tx.onerror = () => reject(tx.error);
+        });
+        if (Array.isArray(data.clients)) state.clients = data.clients;
+        if (Array.isArray(data.notes)) state.notes = data.notes;
+        if (Array.isArray(data.receipts)) state.receipts = data.receipts;
+        if (typeof data.darkMode === 'boolean') applyTheme(data.darkMode);
+      } catch (err) {
+        console.warn('No se pudo leer la base de datos local:', err);
+      }
+    }
+
+    // Exportar / Importar respaldo completo (.json)
+    window.exportBackup = function() {
+      const payload = {
+        app: 'MaquetaStudio',
+        exportedAt: new Date().toISOString(),
+        clients: state.clients,
+        notes: state.notes,
+        receipts: state.receipts
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `respaldo_maquetas_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado correctamente');
+    };
+
+    window.importBackup = async function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.clients)) {
+          showToast('El archivo no es un respaldo válido', 'error');
+          return;
+        }
+
+        const mergeById = (existing, incoming) => {
+          const map = new Map(existing.map(item => [item.id, item]));
+          (incoming || []).forEach(item => {
+            if (item && item.id) map.set(item.id, item);
+          });
+          return Array.from(map.values());
+        };
+
+        if (currentUser && db && fs) {
+          const uid = currentUser.uid;
+          await Promise.all([
+            ...data.clients.map(c => fs.setDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'clients', c.id || generateId()), c)),
+            ...(data.notes || []).map(n => fs.setDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'client_notes', n.id || generateId()), n)),
+            ...(data.receipts || []).map(r => fs.setDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'client_receipts', r.id || generateId()), r))
+          ]);
+        } else {
+          state.clients = mergeById(state.clients, data.clients)
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.notes = mergeById(state.notes, data.notes || [])
+            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.receipts = mergeById(state.receipts, data.receipts || [])
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          await saveLocalState();
+          showAppReady();
+        }
+        showToast('Respaldo importado correctamente');
+      } catch (err) {
+        console.error('Error importando respaldo:', err);
+        showToast('No se pudo leer el archivo de respaldo', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // MODO OSCURO / CLARO
+    // =========================================================================
+    function applyTheme(isDark) {
+      state.darkMode = Boolean(isDark);
+      document.documentElement.classList.toggle('dark', state.darkMode);
+
+      const sidebarBtn = document.getElementById('theme-toggle-sidebar');
+      if (sidebarBtn) {
+        sidebarBtn.innerHTML = state.darkMode
+          ? '<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i><span>Claro</span>'
+          : '<i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Oscuro</span>';
+      }
+
+      const mobileBtn = document.getElementById('theme-toggle-mobile');
+      if (mobileBtn) {
+        mobileBtn.innerHTML = state.darkMode
+          ? '<i data-lucide="sun" class="w-5 h-5 text-amber-400"></i>'
+          : '<i data-lucide="moon" class="w-5 h-5"></i>';
+      }
+
+      refreshIcons();
+    }
+
+    window.toggleDarkMode = async function() {
+      const next = !state.darkMode;
+      applyTheme(next);
+      if (currentUser && db && fs) {
+        try {
+          const prefRef = fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
+          await fs.setDoc(prefRef, { darkMode: next, updatedAt: Date.now() }, { merge: true });
+        } catch (err) {
+          console.error('Error guardando preferencia de tema:', err);
+        }
+      } else {
+        await saveLocalState();
+      }
+    };
+
+    // Detectar preferencia inicial del sistema antes de conectar
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark);
+
+    // =========================================================================
+    // INICIALIZACIÓN DE FIREBASE Y AUTENTICACIÓN (CON TIMEOUT PARA iOS SAFARI)
+    // =========================================================================
+    function withTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Tiempo de espera agotado')), ms))
+      ]);
+    }
+
+    function showAppReady() {
+      document.getElementById('initial-loader')?.classList.add('hidden');
+      if (state.activeView === 'calendar') {
+        document.getElementById('view-calendar')?.classList.remove('hidden');
+        renderCalendar();
+      } else if (state.activeView === 'stats') {
+        document.getElementById('view-stats')?.classList.remove('hidden');
+        renderStatsView();
+      }
+      renderSidebarClients();
+      refreshIcons();
+    }
+
+    async function initFirebase() {
+      const syncDot = document.getElementById('sync-dot');
+      const syncStatus = document.getElementById('sync-status');
+
+      try {
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : null;
+
+        if (!firebaseConfig) {
+          await loadLocalState();
+          showAppReady();
+          if (syncDot) syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          if (syncStatus) syncStatus.textContent = 'Guardado en dispositivo';
+          return;
+        }
+
+        // Mostrar la interfaz de inmediato para que en iPhone nunca quede bloqueada en el cargador
+        showAppReady();
+
+        // Importación dinámica con timeout para evitar bloqueos en Safari / iOS
+        const [appMod, authMod, fsMod] = await withTimeout(
+          Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]),
+          7000
+        );
+
+        fs = fsMod;
+        const app = appMod.initializeApp(firebaseConfig);
+        auth = authMod.getAuth(app);
+        db = fsMod.getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await withTimeout(authMod.signInWithCustomToken(auth, __initial_auth_token), 7000);
+          currentUser = cred.user;
+        } else {
+          const cred = await withTimeout(authMod.signInAnonymously(auth), 7000);
+          currentUser = cred.user;
+        }
+
+        if (syncDot) {
+          syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        }
+        if (syncStatus) {
+          syncStatus.textContent = 'Sincronizado';
+        }
+
+        subscribeToData();
+      } catch (err) {
+        console.warn('Iniciando en modo local persistente:', err?.message || err);
+        currentUser = null;
+        db = null;
+        await loadLocalState();
+        showAppReady();
+        if (syncDot) {
+          syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        }
+        if (syncStatus) {
+          syncStatus.textContent = 'Guardado en dispositivo';
+        }
+      }
+    }
+
+    // =========================================================================
+    // SUSCRIPCIONES EN TIEMPO REAL (REGLA 1 Y REGLA 2)
+    // =========================================================================
+    function subscribeToData() {
+      if (!currentUser || !db || !fs) return;
+      const uid = currentUser.uid;
+
+      // 1. Clientes
+      const clientsRef = fs.collection(db, 'artifacts', appId, 'users', uid, 'clients');
+      fs.onSnapshot(
+        clientsRef,
+        (snapshot) => {
+          state.clients = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          document.getElementById('initial-loader').classList.add('hidden');
+          renderSidebarClients();
+
+          if (state.activeView === 'calendar') {
+            document.getElementById('view-calendar').classList.remove('hidden');
+            renderCalendar();
+          } else if (state.activeView === 'stats') {
+            document.getElementById('view-stats').classList.remove('hidden');
+            renderStatsView();
+          } else if (state.selectedClientId) {
+            const exists = state.clients.find(c => c.id === state.selectedClientId);
+            if (!exists) {
+              openCalendarView();
+            } else {
+              updateClientTabBadges();
+            }
+          }
+        },
+        (error) => {
+          console.error('Error escuchando clientes:', error);
+          showToast('Error al cargar clientes.', 'error');
+        }
+      );
+
+      // 2. Notas del chat (colección plana filtrada en memoria)
+      const notesRef = fs.collection(db, 'artifacts', appId, 'users', uid, 'client_notes');
+      fs.onSnapshot(
+        notesRef,
+        (snapshot) => {
+          state.notes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          if (state.activeView === 'client' && state.selectedClientId) {
+            updateClientTabBadges();
+            if (state.activeClientTab === 'chat') renderChatMessages();
+          }
+        },
+        (error) => console.error('Error escuchando notas:', error)
+      );
+
+      // 3. Comprobantes y capturas (colección plana filtrada en memoria)
+      const receiptsRef = fs.collection(db, 'artifacts', appId, 'users', uid, 'client_receipts');
+      fs.onSnapshot(
+        receiptsRef,
+        (snapshot) => {
+          state.receipts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          if (state.activeView === 'client' && state.selectedClientId) {
+            updateClientTabBadges();
+            if (state.activeClientTab === 'receipts') renderReceiptsGallery();
+          }
+        },
+        (error) => console.error('Error escuchando comprobantes:', error)
+      );
+
+      // 4. Preferencias de usuario (modo oscuro)
+      const prefRef = fs.doc(db, 'artifacts', appId, 'users', uid, 'settings', 'preferences');
+      fs.onSnapshot(
+        prefRef,
+        (snapshot) => {
+          if (snapshot.exists() && typeof snapshot.data().darkMode === 'boolean') {
+            applyTheme(snapshot.data().darkMode);
+          }
+        },
+        (error) => console.error('Error escuchando preferencias:', error)
+      );
+    }
+
+    // =========================================================================
+    // UTILIDADES: CONTRASTE, PRECIOS, COMPRESIÓN DE IMÁGENES Y FECHAS
+    // =========================================================================
+    function getContrastColor(hexColor) {
+      if (!hexColor) return '#ffffff';
+      const hex = hexColor.replace('#', '');
+      if (hex.length !== 6) return '#ffffff';
+      const r = parseInt(hex.substring(0, 2), 16);
+      const g = parseInt(hex.substring(2, 4), 16);
+      const b = parseInt(hex.substring(4, 6), 16);
+      // Luminancia relativa estándar (YIQ)
+      const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+      return yiq >= 150 ? '#0f172a' : '#ffffff';
+    }
+
+    function parsePrice(val) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[^0-9.-]+/g, '');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatCurrency(num) {
+      return '$' + Number(num || 0).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case 'En proceso': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'Finalizada': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'Entregada': return 'bg-violet-50 text-violet-700 border-violet-200';
+        default: return 'bg-amber-50 text-amber-700 border-amber-200';
+      }
+    }
+
+    function compressImageFile(file, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Formato de imagen inválido'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatDateShort(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      const [y, m, d] = parts;
+      return `${d}/${m}/${y.slice(2)}`;
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) + ' · ' +
+             d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toISODate(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${year}-${m}-${d}`;
+    }
+
+    function getClientsOnDate(isoDate) {
+      return state.clients.filter(c => {
+        if (!c.startDate && !c.endDate) return false;
+        const start = c.startDate || c.endDate;
+        const end = c.endDate || c.startDate;
+        return isoDate >= start && isoDate <= end;
+      });
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto fade-in`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y SIDEBAR
+    // =========================================================================
+    window.toggleSidebar = function(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    };
+
+    window.renderSidebarClients = function() {
+      const query = (document.getElementById('client-search').value || '').toLowerCase().trim();
+      const filtered = state.clients.filter(c =>
+        (c.name || '').toLowerCase().includes(query) ||
+        (c.type || '').toLowerCase().includes(query)
+      );
+
+      document.getElementById('clients-count').textContent = state.clients.length;
+      const listEl = document.getElementById('sidebar-clients-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-3">
+            <p class="text-xs text-slate-400">${state.clients.length === 0 ? 'Aún no tienes clientes registrados.' : 'No se encontraron resultados.'}</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const isActive = state.activeView === 'client' && state.selectedClientId === c.id;
+        const dateText = (c.startDate || c.endDate)
+          ? `${formatDateShort(c.startDate || c.endDate)} → ${formatDateShort(c.endDate || c.startDate)}`
+          : 'Sin fechas';
+        return `
+          <button onclick="openClientProfile('${c.id}')" class="w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-start gap-3 ${isActive ? 'bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200' : 'hover:bg-slate-50 text-slate-700'}">
+            <span class="w-3 h-3 rounded-full mt-1 shrink-0 shadow-xs" style="background-color: ${c.color || '#4f46e5'}"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold truncate">${escapeHtml(c.name || 'Sin nombre')}</p>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${dateText}</p>
+            </div>
+          </button>`;
+      }).join('');
+    };
+
+    window.openCalendarView = function() {
+      state.activeView = 'calendar';
+      state.selectedClientId = null;
+      document.getElementById('view-client').classList.add('hidden');
+      document.getElementById('view-stats').classList.add('hidden');
+      document.getElementById('view-calendar').classList.remove('hidden');
+      document.getElementById('mobile-header-title').textContent = 'Calendario';
+      document.getElementById('nav-calendar-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-50 text-indigo-700';
+      document.getElementById('nav-stats-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+      toggleSidebar(false);
+      renderSidebarClients();
+      renderCalendar();
+    };
+
+    window.openStatsView = function() {
+      state.activeView = 'stats';
+      state.selectedClientId = null;
+      document.getElementById('view-client').classList.add('hidden');
+      document.getElementById('view-calendar').classList.add('hidden');
+      document.getElementById('view-stats').classList.remove('hidden');
+      document.getElementById('mobile-header-title').textContent = 'Ingresos y Estadísticas';
+      document.getElementById('nav-stats-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-50 text-indigo-700';
+      document.getElementById('nav-calendar-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+      toggleSidebar(false);
+      renderSidebarClients();
+      renderStatsView();
+    };
+
+    // =========================================================================
+    // CALENDARIO INTERACTIVO (MENSUAL Y ANUAL)
+    // =========================================================================
+    window.setCalendarMode = function(mode) {
+      state.calendarMode = mode;
+      const btnMonth = document.getElementById('btn-mode-month');
+      const btnYear = document.getElementById('btn-mode-year');
+      if (mode === 'month') {
+        btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-slate-900 shadow-xs';
+        btnYear.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        btnYear.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-slate-900 shadow-xs';
+        btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+      }
+      renderCalendar();
+    };
+
+    window.navigateCalendar = function(delta) {
+      if (state.calendarMode === 'month') {
+        state.currentMonth += delta;
+        if (state.currentMonth < 0) {
+          state.currentMonth = 11;
+          state.currentYear--;
+        } else if (state.currentMonth > 11) {
+          state.currentMonth = 0;
+          state.currentYear++;
+        }
+      } else {
+        state.currentYear += delta;
+      }
+      renderCalendar();
+    };
+
+    window.goToToday = function() {
+      const now = new Date();
+      state.currentYear = now.getFullYear();
+      state.currentMonth = now.getMonth();
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      const label = document.getElementById('calendar-period-label');
+      if (state.calendarMode === 'month') {
+        label.textContent = `${MONTH_NAMES[state.currentMonth]} ${state.currentYear}`;
+        renderMonthView();
+      } else {
+        label.textContent = `Año ${state.currentYear}`;
+        renderYearView();
+      }
+      renderCalendarLegend();
+      refreshIcons();
+    }
+
+    function renderCalendarLegend() {
+      const legendEl = document.getElementById('calendar-legend');
+      const yearStr = String(state.currentYear);
+      const monthPrefix = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}`;
+
+      const activeClients = state.clients.filter(c => {
+        if (!c.startDate && !c.endDate) return false;
+        const start = c.startDate || c.endDate;
+        const end = c.endDate || c.startDate;
+        if (state.calendarMode === 'year') {
+          return start.startsWith(yearStr) || end.startsWith(yearStr) || (start < `${yearStr}-01-01` && end > `${yearStr}-12-31`);
+        } else {
+          const monthStart = `${monthPrefix}-01`;
+          const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+          const monthEnd = `${monthPrefix}-${String(lastDay).padStart(2, '0')}`;
+          return start <= monthEnd && end >= monthStart;
+        }
+      });
+
+      if (activeClients.length === 0) {
+        legendEl.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p class="text-sm text-slate-500">No hay maquetas programadas en este período. Crea un cliente y asigna sus fechas para verlas subrayadas aquí.</p>
+            <button onclick="openNewClientModal()" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700 shrink-0">+ Agregar cliente</button>
+          </div>`;
+        return;
+      }
+
+      legendEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Maquetas activas:</span>
+          ${activeClients.map(c => `
+            <button onclick="openClientProfile('${c.id}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.color || '#4f46e5'}"></span>
+              <span class="text-slate-800">${escapeHtml(c.name)}</span>
+              <span class="text-slate-400 font-normal">${formatDateShort(c.startDate || c.endDate)} - ${formatDateShort(c.endDate || c.startDate)}</span>
+            </button>
+          `).join('')}
+        </div>`;
+    }
+
+    function renderMonthView() {
+      const container = document.getElementById('calendar-container');
+      const year = state.currentYear;
+      const month = state.currentMonth;
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const todayISO = toISODate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+      let html = `
+        <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+          ${WEEKDAYS_SHORT.map(d => `<div class="py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">${d}</div>`).join('')}
+        </div>
+        <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-200">`;
+
+      // Celdas vacías iniciales
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[105px] sm:min-h-[125px] bg-slate-50/50"></div>`;
+      }
+
+      // Días del mes con resaltado de CUADRO COMPLETO
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = toISODate(year, month, day);
+        const isToday = iso === todayISO;
+        const dayClients = getClientsOnDate(iso);
+
+        if (dayClients.length === 0) {
+          html += `
+            <div class="min-h-[105px] sm:min-h-[125px] p-2 flex flex-col bg-white hover:bg-slate-50 transition-colors">
+              <span class="text-xs sm:text-sm font-semibold w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full ${isToday ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-700'}">${day}</span>
+            </div>`;
+        } else if (dayClients.length === 1) {
+          const c = dayClients[0];
+          const bg = c.color || PRESET_COLORS[0].hex;
+          const fg = getContrastColor(bg);
+          html += `
+            <div onclick="openClientProfile('${c.id}')" title="${escapeHtml(c.name)}" class="min-h-[105px] sm:min-h-[125px] p-2 flex flex-col justify-between cursor-pointer transition-all hover:brightness-95 relative ${isToday ? 'ring-2 ring-inset ring-slate-900' : ''}" style="background-color: ${bg}; color: ${fg};">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full" style="background-color: ${fg === '#ffffff' ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.45)'};">${day}</span>
+              </div>
+              <div class="mt-2 font-bold text-xs sm:text-sm leading-tight line-clamp-2 break-words">
+                ${escapeHtml(c.name)}
+              </div>
+            </div>`;
+        } else {
+          // 2 o más clientes: dividir el cuadro completo en franjas edge-to-edge
+          html += `
+            <div class="min-h-[105px] sm:min-h-[125px] flex flex-col relative overflow-hidden ${isToday ? 'ring-2 ring-inset ring-slate-900' : ''}">
+              <span onclick="openDayDetailModal('${iso}')" class="absolute top-1.5 left-1.5 z-10 text-[11px] font-bold w-6 h-6 flex items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-xs cursor-pointer hover:scale-105 transition-transform" title="Ver todos los clientes de este día">${day}</span>
+              <div class="flex-1 flex flex-col w-full h-full">
+                ${dayClients.map(c => {
+                  const bg = c.color || PRESET_COLORS[0].hex;
+                  const fg = getContrastColor(bg);
+                  return `
+                    <button onclick="openClientProfile('${c.id}')" title="${escapeHtml(c.name)}" class="flex-1 w-full px-2 py-1 pl-9 flex items-center text-left text-[11px] sm:text-xs font-bold truncate transition-all hover:brightness-95" style="background-color: ${bg}; color: ${fg};">
+                      <span class="truncate">${escapeHtml(c.name)}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderYearView() {
+      const container = document.getElementById('calendar-container');
+      const year = state.currentYear;
+      const todayISO = toISODate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+      let html = `<div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">`;
+
+      for (let m = 0; m < 12; m++) {
+        const firstDay = new Date(year, m, 1);
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        html += `
+          <div class="border border-slate-200 rounded-2xl p-3.5 bg-white hover:border-indigo-200 transition-colors">
+            <div class="flex items-center justify-between mb-2.5">
+              <h4 class="font-bold text-sm text-slate-800">${MONTH_NAMES[m]}</h4>
+              <button onclick="state.currentMonth=${m}; setCalendarMode('month')" class="text-[11px] font-medium text-indigo-600 hover:underline">Ver mes</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center mb-1">
+              ${WEEKDAYS_SHORT.map(d => `<span class="text-[10px] font-semibold text-slate-400">${d[0]}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1">`;
+
+        for (let i = 0; i < startOffset; i++) {
+          html += `<div class="h-8"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = toISODate(year, m, day);
+          const isToday = iso === todayISO;
+          const dayClients = getClientsOnDate(iso);
+          const tooltip = dayClients.map(c => c.name).join(' • ');
+
+          let styleAttr = '';
+          let textClass = isToday ? 'font-bold text-indigo-700' : 'font-medium text-slate-700';
+
+          if (dayClients.length === 1) {
+            const bg = dayClients[0].color || PRESET_COLORS[0].hex;
+            const fg = getContrastColor(bg);
+            styleAttr = `background-color: ${bg}; color: ${fg};`;
+            textClass = 'font-bold';
+          } else if (dayClients.length > 1) {
+            // Gradiente nítido dividido en franjas iguales
+            const step = 100 / dayClients.length;
+            const stops = dayClients.map((c, idx) => {
+              const col = c.color || PRESET_COLORS[0].hex;
+              return `${col} ${idx * step}%, ${col} ${(idx + 1) * step}%`;
+            }).join(', ');
+            styleAttr = `background: linear-gradient(135deg, ${stops}); color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.75);`;
+            textClass = 'font-bold';
+          }
+
+          const clickAction = dayClients.length === 1
+            ? `openClientProfile('${dayClients[0].id}')`
+            : `openDayDetailModal('${iso}')`;
+
+          html += `
+            <button onclick="${clickAction}" title="${escapeHtml(tooltip || iso)}" style="${styleAttr}" class="h-8 rounded-lg flex items-center justify-center text-[11px] transition-transform hover:scale-105 ${dayClients.length === 0 ? 'hover:bg-slate-100' : 'shadow-xs'} ${isToday ? 'ring-2 ring-slate-900 ring-offset-1' : ''} ${textClass}">
+              ${day}
+            </button>`;
+        }
+
+        html += `</div></div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    window.openDayDetailModal = function(isoDate) {
+      const dayClients = getClientsOnDate(isoDate);
+      const [y, m, d] = isoDate.split('-');
+      const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+      document.getElementById('day-detail-title').textContent = dateObj.toLocaleDateString('es-ES', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const listEl = document.getElementById('day-detail-list');
+      if (dayClients.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">No hay maquetas programadas para este día.</p>`;
+      } else {
+        listEl.innerHTML = dayClients.map(c => `
+          <button onclick="closeDayDetailModal(); openClientProfile('${c.id}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 flex items-center justify-between gap-3 transition-all">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${c.color || '#4f46e5'}"></span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(c.name)}</p>
+                <p class="text-xs text-slate-500">${formatDateShort(c.startDate || c.endDate)} → ${formatDateShort(c.endDate || c.startDate)}</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          </button>
+        `).join('');
+      }
+
+      const modal = document.getElementById('modal-day-detail');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    };
+
+    window.closeDayDetailModal = function() {
+      const modal = document.getElementById('modal-day-detail');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // =========================================================================
+    // APARTADO: INGRESOS Y ESTADÍSTICAS
+    // =========================================================================
+    window.changeStatsYear = function(delta) {
+      state.statsYear += delta;
+      state.expandedStatsMonth = null;
+      renderStatsView();
+    };
+
+    window.toggleStatsMonthDetail = function(monthIdx) {
+      state.expandedStatsMonth = state.expandedStatsMonth === monthIdx ? null : monthIdx;
+      renderStatsView();
+    };
+
+    window.setStatsStatusFilter = function(status) {
+      state.statsStatusFilter = status;
+      renderStatsView();
+    };
+
+    window.quickChangeClientStatus = async function(clientId, newStatus) {
+      const target = state.clients.find(c => c.id === clientId);
+      if (target) target.status = newStatus;
+
+      if (currentUser && db && fs) {
+        try {
+          const docRef = fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'clients', clientId);
+          await fs.updateDoc(docRef, { status: newStatus, updatedAt: Date.now() });
+          showToast(`Estado actualizado a "${newStatus}"`);
+        } catch (err) {
+          console.error('Error actualizando estado:', err);
+          showToast('No se pudo actualizar el estado', 'error');
+        }
+      } else {
+        await saveLocalState();
+        renderStatsView();
+        showToast(`Estado actualizado a "${newStatus}"`);
+      }
+    };
+
+    window.renderStatsView = function() {
+      const year = state.statsYear;
+      const basis = document.getElementById('stats-date-basis')?.value || 'endDate';
+      document.getElementById('stats-year-label').textContent = year;
+
+      // Filtrar clientes pertenecientes al año seleccionado según fecha elegida
+      const yearClients = state.clients.filter(c => {
+        const dateStr = c[basis] || c.endDate || c.startDate;
+        if (!dateStr) return false;
+        return dateStr.startsWith(String(year));
+      });
+
+      // Inicializar 12 meses
+      const monthsData = Array.from({ length: 12 }, (_, idx) => ({
+        monthIndex: idx,
+        income: 0,
+        total: 0,
+        pendientes: 0,
+        enProceso: 0,
+        finalizadas: 0,
+        clients: []
+      }));
+
+      let totalIncome = 0;
+      let countPendientes = 0;
+      let countEnProceso = 0;
+      let countFinalizadas = 0;
+
+      yearClients.forEach(c => {
+        const dateStr = c[basis] || c.endDate || c.startDate;
+        const mIdx = parseInt(dateStr.split('-')[1], 10) - 1;
+        if (mIdx < 0 || mIdx > 11) return;
+
+        const price = parsePrice(c.price);
+        const status = c.status || 'Pendiente';
+
+        totalIncome += price;
+        monthsData[mIdx].income += price;
+        monthsData[mIdx].total += 1;
+        monthsData[mIdx].clients.push(c);
+
+        if (status === 'Pendiente') {
+          countPendientes++;
+          monthsData[mIdx].pendientes++;
+        } else if (status === 'En proceso') {
+          countEnProceso++;
+          monthsData[mIdx].enProceso++;
+        } else {
+          countFinalizadas++;
+          monthsData[mIdx].finalizadas++;
+        }
+      });
+
+      // 1. Renderizar KPIs
+      document.getElementById('stats-kpi-grid').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Ingresos del Año</p>
+          <p class="text-2xl font-bold text-emerald-600 mt-1">${formatCurrency(totalIncome)}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Total Maquetas</p>
+          <p class="text-2xl font-bold text-slate-900 mt-1">${yearClients.length}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wide text-amber-600">Pendientes</p>
+          <p class="text-2xl font-bold text-amber-600 mt-1">${countPendientes}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wide text-sky-600">En Proceso</p>
+          <p class="text-2xl font-bold text-sky-600 mt-1">${countEnProceso}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-semibold uppercase tracking-wide text-violet-600">Finalizadas / Entregadas</p>
+          <p class="text-2xl font-bold text-violet-600 mt-1">${countFinalizadas}</p>
+        </div>
+      `;
+
+      // 2. Renderizar Gráfico de Barras
+      document.getElementById('stats-chart-total').textContent = `Total ${year}: ${formatCurrency(totalIncome)}`;
+      const maxIncome = Math.max(...monthsData.map(m => m.income), 1);
+
+      document.getElementById('stats-bar-chart').innerHTML = monthsData.map(m => {
+        const pct = Math.round((m.income / maxIncome) * 100);
+        const barHeight = m.income > 0 ? Math.max(pct, 6) : 2;
+        return `
+          <div class="flex flex-col items-center h-full justify-end group cursor-pointer" onclick="${m.total > 0 ? `toggleStatsMonthDetail(${m.monthIndex})` : ''}" title="${MONTH_NAMES[m.monthIndex]}: ${formatCurrency(m.income)} (${m.total} maquetas)">
+            <span class="text-[10px] font-bold text-slate-600 mb-1 opacity-0 group-hover:opacity-100 transition-opacity truncate max-w-full">${m.income > 0 ? '$' + Math.round(m.income) : ''}</span>
+            <div class="w-full max-w-[36px] rounded-t-lg transition-all duration-300 ${m.income > 0 ? 'bg-indigo-600 group-hover:bg-indigo-500' : 'bg-slate-100'}" style="height: ${barHeight}%"></div>
+            <span class="text-[11px] font-semibold text-slate-500 mt-2">${MONTH_SHORT[m.monthIndex]}</span>
+          </div>`;
+      }).join('');
+
+      // 3. Renderizar Tabla Mes a Mes
+      const tableBody = document.getElementById('stats-monthly-table');
+      tableBody.innerHTML = monthsData.map(m => {
+        const hasActivity = m.total > 0;
+        const isExpanded = state.expandedStatsMonth === m.monthIndex;
+        let rowHtml = `
+          <tr onclick="${hasActivity ? `toggleStatsMonthDetail(${m.monthIndex})` : ''}" class="${hasActivity ? 'hover:bg-indigo-50/40 cursor-pointer' : 'opacity-60'} transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="${isExpanded ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 ${hasActivity ? 'text-indigo-500' : 'text-transparent'}"></i>
+              <span>${MONTH_NAMES[m.monthIndex]}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-bold ${m.income > 0 ? 'text-emerald-700' : 'text-slate-400'}">${formatCurrency(m.income)}</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-800">${m.total}</td>
+            <td class="py-3 px-4 text-center text-amber-600 font-medium">${m.pendientes}</td>
+            <td class="py-3 px-4 text-center text-sky-600 font-medium">${m.enProceso}</td>
+            <td class="py-3 px-4 text-center text-violet-600 font-medium">${m.finalizadas}</td>
+          </tr>`;
+
+        if (isExpanded && hasActivity) {
+          rowHtml += `
+            <tr class="bg-slate-50/80">
+              <td colspan="6" class="p-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  ${m.clients.map(c => `
+                    <div onclick="openClientProfile('${c.id}')" class="bg-white p-3 rounded-xl border border-slate-200 hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-2 transition-all">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${c.color || PRESET_COLORS[0].hex}"></span>
+                        <div class="min-w-0">
+                          <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.name)}</p>
+                          <p class="text-xs text-slate-500">${formatCurrency(parsePrice(c.price))}</p>
+                        </div>
+                      </div>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${getStatusBadgeClasses(c.status || 'Pendiente')}">${escapeHtml(c.status || 'Pendiente')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </td>
+            </tr>`;
+        }
+        return rowHtml;
+      }).join('');
+
+      // 4. Control rápido de estados
+      const filterOptions = ['Todas', ...STATUS_LIST];
+      document.getElementById('stats-status-filters').innerHTML = filterOptions.map(st => `
+        <button onclick="setStatsStatusFilter('${st}')" class="px-3 py-1.5 rounded-lg text-xs transition-all ${state.statsStatusFilter === st ? 'font-semibold bg-white text-slate-900 shadow-xs' : 'font-medium text-slate-600 hover:text-slate-900'}">
+          ${st}
+        </button>
+      `).join('');
+
+      const quickList = state.clients.filter(c => {
+        if (state.statsStatusFilter === 'Todas') return true;
+        return (c.status || 'Pendiente') === state.statsStatusFilter;
+      });
+
+      const quickContainer = document.getElementById('stats-quick-list');
+      if (quickList.length === 0) {
+        quickContainer.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">No hay maquetas con el estado seleccionado.</p>`;
+      } else {
+        quickContainer.innerHTML = quickList.map(c => {
+          const st = c.status || 'Pendiente';
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/50">
+              <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openClientProfile('${c.id}')">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${c.color || PRESET_COLORS[0].hex}"></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate hover:text-indigo-600">${escapeHtml(c.name)}</p>
+                  <p class="text-xs text-slate-500">${formatCurrency(parsePrice(c.price))} · ${c.startDate || c.endDate ? `${formatDateShort(c.startDate || c.endDate)} → ${formatDateShort(c.endDate || c.startDate)}` : 'Sin fechas'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <select onchange="quickChangeClientStatus('${c.id}', this.value)" class="px-3 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                  ${STATUS_LIST.map(opt => `<option value="${opt}" ${opt === st ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      refreshIcons();
+    };
+
+    // =========================================================================
+    // CREAR NUEVO CLIENTE
+    // =========================================================================
+    window.openNewClientModal = function() {
+      // Asignar automáticamente el siguiente color de los 12 vibrantes (rotando)
+      state.newClientColor = PRESET_COLORS[state.clients.length % 12].hex;
+      document.getElementById('new-client-name').value = '';
+      document.getElementById('new-client-price').value = '';
+      document.getElementById('new-client-status').value = 'Pendiente';
+      document.getElementById('new-client-start').value = '';
+      document.getElementById('new-client-end').value = '';
+      renderNewClientColors();
+
+      const modal = document.getElementById('modal-new-client');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('new-client-name').focus(), 50);
+    };
+
+    window.closeNewClientModal = function() {
+      const modal = document.getElementById('modal-new-client');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderNewClientColors() {
+      const container = document.getElementById('new-client-colors');
+      container.innerHTML = PRESET_COLORS.map(c => `
+        <button type="button" title="${c.name}" onclick="selectNewClientColor('${c.hex}')" class="w-7 h-7 rounded-full transition-transform border border-black/10 ${state.newClientColor === c.hex ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'hover:scale-105'}" style="background-color: ${c.hex}"></button>
+      `).join('');
+    }
+
+    window.selectNewClientColor = function(color) {
+      state.newClientColor = color;
+      renderNewClientColors();
+    };
+
+    let isCreatingClient = false;
+
+    window.handleCreateClient = async function(e) {
+      e.preventDefault();
+      if (isCreatingClient) return;
+
+      const name = document.getElementById('new-client-name').value.trim();
+      if (!name) return;
+
+      isCreatingClient = true;
+      const submitBtn = document.getElementById('btn-create-client');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creando...';
+      }
+
+      const newClient = {
+        name,
+        type: document.getElementById('new-client-type').value,
+        institution: '',
+        status: document.getElementById('new-client-status').value || 'Pendiente',
+        startDate: document.getElementById('new-client-start').value,
+        endDate: document.getElementById('new-client-end').value,
+        color: state.newClientColor,
+        thesisDefense: '',
+        price: parsePrice(document.getElementById('new-client-price').value),
+        scale: '',
+        dimensions: '',
+        frameType: '',
+        baseType: '',
+        colorPalette: '',
+        materials: '',
+        specialMaterials: '',
+        specialTechniques: '',
+        customFields: [],
+        createdAt: Date.now()
+      };
+
+      try {
+        let newId = generateId();
+        if (currentUser && db && fs) {
+          const ref = fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'clients');
+          const docRef = await fs.addDoc(ref, newClient);
+          newId = docRef.id;
+        }
+        closeNewClientModal();
+        showToast('Cliente creado correctamente');
+        // Evitar duplicar en memoria si onSnapshot ya lo sincronizó
+        if (!state.clients.some(c => c.id === newId)) {
+          state.clients.unshift({ id: newId, ...newClient });
+        }
+        if (!(currentUser && db && fs)) {
+          await saveLocalState();
+        }
+        openClientProfile(newId);
+      } catch (err) {
+        console.error('Error creando cliente:', err);
+        showToast('No se pudo crear el cliente', 'error');
+      } finally {
+        isCreatingClient = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Crear Cliente';
+        }
+      }
+    };
+
+    // =========================================================================
+    // FICHA DEL CLIENTE (ESPECIFICACIONES Y CASILLAS PERSONALIZADAS)
+    // =========================================================================
+    window.openClientProfile = function(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      state.activeView = 'client';
+      state.selectedClientId = clientId;
+      state.editingColor = client.color || PRESET_COLORS[0].hex;
+      state.editingCustomFields = Array.isArray(client.customFields)
+        ? client.customFields.map(f => ({ ...f }))
+        : [];
+
+      document.getElementById('view-calendar').classList.add('hidden');
+      document.getElementById('view-stats').classList.add('hidden');
+      document.getElementById('view-client').classList.remove('hidden');
+      document.getElementById('mobile-header-title').textContent = client.name;
+      document.getElementById('nav-calendar-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+      document.getElementById('nav-stats-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+
+      // Rellenar formulario
+      document.getElementById('client-name-input').value = client.name || '';
+      document.getElementById('client-status-select').value = client.status || 'Pendiente';
+      document.getElementById('spec-type').value = client.type || '';
+      document.getElementById('spec-institution').value = client.institution || '';
+      document.getElementById('spec-startDate').value = client.startDate || '';
+      document.getElementById('spec-endDate').value = client.endDate || '';
+      document.getElementById('spec-thesisDefense').value = client.thesisDefense || '';
+      const numericPrice = parsePrice(client.price);
+      document.getElementById('spec-price').value = numericPrice > 0 ? numericPrice : '';
+      document.getElementById('spec-scale').value = client.scale || '';
+      document.getElementById('spec-dimensions').value = client.dimensions || '';
+      document.getElementById('spec-frameType').value = client.frameType || '';
+      document.getElementById('spec-baseType').value = client.baseType || '';
+      document.getElementById('spec-colorPalette').value = client.colorPalette || '';
+      document.getElementById('spec-materials').value = client.materials || '';
+      document.getElementById('spec-specialMaterials').value = client.specialMaterials || '';
+      document.getElementById('spec-specialTechniques').value = client.specialTechniques || '';
+
+      renderClientColorPresets();
+      updateDateBadgePreview();
+      renderCustomFields();
+      updateClientTabBadges();
+      switchClientTab('specs');
+      toggleSidebar(false);
+      renderSidebarClients();
+      refreshIcons();
+    };
+
+    function renderClientColorPresets() {
+      const container = document.getElementById('color-picker-presets');
+      container.innerHTML = PRESET_COLORS.map(c => `
+        <button type="button" title="${c.name}" onclick="setClientColor('${c.hex}')" class="w-6 h-6 rounded-full transition-transform border border-black/10 ${state.editingColor === c.hex ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'hover:scale-110'}" style="background-color: ${c.hex}"></button>
+      `).join('');
+    }
+
+    window.setClientColor = function(color) {
+      state.editingColor = color;
+      renderClientColorPresets();
+    };
+
+    window.updateDateBadgePreview = function() {
+      const start = document.getElementById('spec-startDate').value;
+      const end = document.getElementById('spec-endDate').value;
+      const badge = document.getElementById('client-date-badge');
+      if (start || end) {
+        badge.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i><span>${formatDateShort(start || end)} → ${formatDateShort(end || start)}</span>`;
+      } else {
+        badge.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i><span>Sin fechas asignadas</span>`;
+      }
+      refreshIcons();
+    };
+
+    function renderCustomFields() {
+      const container = document.getElementById('custom-fields-container');
+      if (state.editingCustomFields.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 border-2 border-dashed border-slate-200 rounded-xl">
+            <p class="text-xs text-slate-400">No has agregado casillas personalizadas todavía.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.editingCustomFields.map((field, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          <div class="sm:col-span-4">
+            <input type="text" value="${escapeHtml(field.label)}" oninput="updateCustomField(${idx}, 'label', this.value)" placeholder="Nombre de la casilla (ej. Iluminación)" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-7">
+            <input type="text" value="${escapeHtml(field.value)}" oninput="updateCustomField(${idx}, 'value', this.value)" placeholder="Contenido / especificación..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" onclick="removeCustomField(${idx})" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Eliminar casilla">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    window.addCustomField = function() {
+      state.editingCustomFields.push({ id: generateId(), label: '', value: '' });
+      renderCustomFields();
+    };
+
+    window.updateCustomField = function(index, key, val) {
+      if (state.editingCustomFields[index]) {
+        state.editingCustomFields[index][key] = val;
+      }
+    };
+
+    window.removeCustomField = function(index) {
+      state.editingCustomFields.splice(index, 1);
+      renderCustomFields();
+    };
+
+    window.saveCurrentClient = async function() {
+      if (!state.selectedClientId) return;
+      const name = document.getElementById('client-name-input').value.trim();
+      if (!name) {
+        showToast('El nombre del cliente no puede estar vacío', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-client');
+      btn.disabled = true;
+
+      const updatedData = {
+        name,
+        status: document.getElementById('client-status-select').value || 'Pendiente',
+        color: state.editingColor,
+        type: document.getElementById('spec-type').value,
+        institution: document.getElementById('spec-institution').value,
+        startDate: document.getElementById('spec-startDate').value,
+        endDate: document.getElementById('spec-endDate').value,
+        thesisDefense: document.getElementById('spec-thesisDefense').value,
+        price: parsePrice(document.getElementById('spec-price').value),
+        scale: document.getElementById('spec-scale').value,
+        dimensions: document.getElementById('spec-dimensions').value,
+        frameType: document.getElementById('spec-frameType').value,
+        baseType: document.getElementById('spec-baseType').value,
+        colorPalette: document.getElementById('spec-colorPalette').value,
+        materials: document.getElementById('spec-materials').value,
+        specialMaterials: document.getElementById('spec-specialMaterials').value,
+        specialTechniques: document.getElementById('spec-specialTechniques').value,
+        customFields: state.editingCustomFields.filter(f => f.label.trim() || f.value.trim()),
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (currentUser && db && fs) {
+          const docRef = fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'clients', state.selectedClientId);
+          await fs.updateDoc(docRef, updatedData);
+        } else {
+          const idx = state.clients.findIndex(c => c.id === state.selectedClientId);
+          if (idx !== -1) state.clients[idx] = { ...state.clients[idx], ...updatedData };
+          await saveLocalState();
+          renderSidebarClients();
+        }
+        document.getElementById('mobile-header-title').textContent = name;
+        showToast('Cambios guardados y sincronizados con el calendario');
+      } catch (err) {
+        console.error('Error guardando cliente:', err);
+        showToast('Error al guardar cambios', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.confirmDeleteCurrentClient = function() {
+      const client = state.clients.find(c => c.id === state.selectedClientId);
+      if (!client) return;
+      openConfirmModal(
+        'Eliminar cliente',
+        `¿Seguro que deseas eliminar a "${client.name}" junto con sus especificaciones? Esta acción no se puede deshacer.`,
+        async () => {
+          try {
+            if (currentUser && db && fs) {
+              const uid = currentUser.uid;
+              await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'clients', client.id));
+              const clientNotes = state.notes.filter(n => n.clientId === client.id);
+              const clientReceipts = state.receipts.filter(r => r.clientId === client.id);
+              await Promise.all([
+                ...clientNotes.map(n => fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'client_notes', n.id))),
+                ...clientReceipts.map(r => fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', uid, 'client_receipts', r.id)))
+              ]);
+            } else {
+              state.clients = state.clients.filter(c => c.id !== client.id);
+              state.notes = state.notes.filter(n => n.clientId !== client.id);
+              state.receipts = state.receipts.filter(r => r.clientId !== client.id);
+              await saveLocalState();
+            }
+            showToast('Cliente eliminado');
+            openCalendarView();
+          } catch (err) {
+            console.error('Error eliminando cliente:', err);
+            showToast('No se pudo eliminar el cliente', 'error');
+          }
+        }
+      );
+    };
+
+    // =========================================================================
+    // PESTAÑAS DE LA FICHA
+    // =========================================================================
+    window.switchClientTab = function(tab) {
+      state.activeClientTab = tab;
+      ['specs', 'chat', 'receipts'].forEach(t => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-50 text-indigo-700';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      if (tab === 'chat') renderChatMessages();
+      if (tab === 'receipts') renderReceiptsGallery();
+    };
+
+    function updateClientTabBadges() {
+      if (!state.selectedClientId) return;
+      const notesCount = state.notes.filter(n => n.clientId === state.selectedClientId).length;
+      const receiptsCount = state.receipts.filter(r => r.clientId === state.selectedClientId).length;
+      document.getElementById('badge-chat-count').textContent = notesCount;
+      document.getElementById('badge-receipts-count').textContent = receiptsCount;
+    }
+
+    // =========================================================================
+    // CHAT DE NOTAS E IMÁGENES
+    // =========================================================================
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages-list');
+      const clientNotes = state.notes.filter(n => n.clientId === state.selectedClientId);
+
+      if (clientNotes.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
+            <i data-lucide="message-square-dashed" class="w-10 h-10 mb-2 opacity-60"></i>
+            <p class="text-sm font-medium text-slate-500">Sin notas todavía</p>
+            <p class="text-xs mt-1 max-w-xs">Escribe apuntes rápidos sobre la maqueta o adjunta/pega imágenes de referencia.</p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      container.innerHTML = clientNotes.map(n => `
+        <div class="flex justify-end group">
+          <div class="max-w-[85%] sm:max-w-[75%] bg-white border border-slate-200 rounded-2xl rounded-tr-sm p-3.5 shadow-xs relative">
+            ${n.imageData ? `
+              <img src="${n.imageData}" alt="Adjunto" onclick="openLightbox('${n.imageData}', '${escapeHtml(n.text || 'Imagen del chat')}')" class="rounded-xl max-h-64 w-auto object-cover cursor-zoom-in mb-2 border border-slate-100" />
+            ` : ''}
+            ${n.text ? `<p class="text-sm text-slate-800 whitespace-pre-wrap break-words">${escapeHtml(n.text)}</p>` : ''}
+            <div class="mt-1.5 flex items-center justify-between gap-4 text-[11px] text-slate-400">
+              <span>${formatDateTime(n.createdAt)}</span>
+              <button onclick="deleteChatNote('${n.id}')" class="opacity-60 sm:opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-700 transition-opacity" title="Eliminar nota">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      refreshIcons();
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.handleChatKeydown = function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendChatMessage(e);
+      }
+    };
+
+    window.handleChatFileSelect = async function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        setPendingChatImage(compressed);
+      } catch (err) {
+        showToast('No se pudo procesar la imagen', 'error');
+      }
+      e.target.value = '';
+    };
+
+    window.handleChatPaste = async function(e) {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            try {
+              const compressed = await compressImageFile(file);
+              setPendingChatImage(compressed);
+              showToast('Imagen pegada lista para enviar', 'info');
+            } catch (err) {
+              showToast('Error al procesar imagen pegada', 'error');
+            }
+          }
+        }
+      }
+    };
+
+    function setPendingChatImage(dataUrl) {
+      state.pendingChatImage = dataUrl;
+      document.getElementById('chat-image-preview-thumb').src = dataUrl;
+      document.getElementById('chat-image-preview-bar').classList.remove('hidden');
+    }
+
+    window.clearChatImage = function() {
+      state.pendingChatImage = null;
+      document.getElementById('chat-image-preview-bar').classList.add('hidden');
+      document.getElementById('chat-image-preview-thumb').src = '';
+    };
+
+    window.handleSendChatMessage = async function(e) {
+      e.preventDefault();
+      if (!state.selectedClientId) return;
+
+      const input = document.getElementById('chat-text-input');
+      const text = input.value.trim();
+      const imageData = state.pendingChatImage;
+
+      if (!text && !imageData) return;
+
+      const btn = document.getElementById('btn-send-chat');
+      btn.disabled = true;
+
+      const notePayload = {
+        clientId: state.selectedClientId,
+        text,
+        imageData: imageData || null,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (currentUser && db && fs) {
+          const ref = fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'client_notes');
+          await fs.addDoc(ref, notePayload);
+        } else {
+          state.notes.push({ id: generateId(), ...notePayload });
+          await saveLocalState();
+          updateClientTabBadges();
+          renderChatMessages();
+        }
+        input.value = '';
+        clearChatImage();
+      } catch (err) {
+        console.error('Error enviando nota:', err);
+        showToast('No se pudo enviar la nota', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.deleteChatNote = async function(noteId) {
+      try {
+        if (currentUser && db && fs) {
+          await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'client_notes', noteId));
+        } else {
+          state.notes = state.notes.filter(n => n.id !== noteId);
+          await saveLocalState();
+          updateClientTabBadges();
+          renderChatMessages();
+        }
+        showToast('Nota eliminada');
+      } catch (err) {
+        showToast('Error al eliminar nota', 'error');
+      }
+    };
+
+    // =========================================================================
+    // COMPROBANTES DE PAGO Y CAPTURAS
+    // =========================================================================
+    window.setReceiptFilter = function(filter) {
+      state.receiptFilter = filter;
+      const map = {
+        'all': 'filter-receipt-all',
+        'Comprobante de pago': 'filter-receipt-pago',
+        'Captura / Referencia': 'filter-receipt-captura',
+        'Avance': 'filter-receipt-avance'
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (key === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+      renderReceiptsGallery();
+    };
+
+    window.handleUploadReceipt = async function(e) {
+      e.preventDefault();
+      if (!state.selectedClientId) return;
+
+      const fileInput = document.getElementById('receipt-file');
+      const file = fileInput.files?.[0];
+      const title = document.getElementById('receipt-title').value.trim();
+      const category = document.getElementById('receipt-category').value;
+
+      if (!file || !title) return;
+
+      const btn = document.getElementById('btn-upload-receipt');
+      btn.disabled = true;
+
+      try {
+        const compressed = await compressImageFile(file);
+        const receiptPayload = {
+          clientId: state.selectedClientId,
+          category,
+          title,
+          imageData: compressed,
+          createdAt: Date.now()
+        };
+        if (currentUser && db && fs) {
+          const ref = fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'client_receipts');
+          await fs.addDoc(ref, receiptPayload);
+        } else {
+          state.receipts.unshift({ id: generateId(), ...receiptPayload });
+          await saveLocalState();
+          updateClientTabBadges();
+          renderReceiptsGallery();
+        }
+        document.getElementById('receipt-title').value = '';
+        fileInput.value = '';
+        showToast('Imagen guardada en la galería');
+      } catch (err) {
+        console.error('Error subiendo comprobante:', err);
+        showToast('No se pudo subir la imagen', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderReceiptsGallery() {
+      const container = document.getElementById('receipts-gallery');
+      let items = state.receipts.filter(r => r.clientId === state.selectedClientId);
+      if (state.receiptFilter !== 'all') {
+        items = items.filter(r => r.category === state.receiptFilter);
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400">
+            <i data-lucide="image" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <p class="text-sm font-medium text-slate-500">No hay comprobantes ni capturas en esta vista</p>
+            <p class="text-xs mt-1">Usa el formulario superior para cargar comprobantes de pago o referencias.</p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const badgeClass = item.category === 'Comprobante de pago'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-sky-50 text-sky-700 border-sky-200';
+        return `
+          <div class="group rounded-2xl border border-slate-200 overflow-hidden bg-white hover:shadow-md transition-all flex flex-col">
+            <div class="aspect-video bg-slate-100 overflow-hidden relative cursor-zoom-in" onclick="openLightbox('${item.imageData}', '${escapeHtml(item.title)}')">
+              <img src="${item.imageData}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass} mb-1.5">${escapeHtml(item.category)}</span>
+                <h4 class="text-sm font-bold text-slate-900 line-clamp-1">${escapeHtml(item.title)}</h4>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                <span>${formatDateTime(item.createdAt)}</span>
+                <button onclick="deleteReceipt('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition-colors" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    window.deleteReceipt = function(receiptId) {
+      openConfirmModal(
+        'Eliminar archivo',
+        '¿Deseas eliminar este comprobante o captura de la galería?',
+        async () => {
+          try {
+            if (currentUser && db && fs) {
+          await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'client_receipts', receiptId));
+        } else {
+          state.receipts = state.receipts.filter(r => r.id !== receiptId);
+          await saveLocalState();
+          updateClientTabBadges();
+          renderReceiptsGallery();
+        }
+        showToast('Archivo eliminado');
+          } catch (err) {
+            showToast('Error al eliminar archivo', 'error');
+          }
+        }
+      );
+    };
+
+    // =========================================================================
+    // MODALES AUXILIARES (CONFIRMACIÓN Y LIGHTBOX)
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.closeConfirmModal = function() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.confirmCallback = null;
+    };
+
+    document.getElementById('confirm-action-btn').addEventListener('click', async () => {
+      if (state.confirmCallback) {
+        const fn = state.confirmCallback;
+        closeConfirmModal();
+        await fn();
+      }
+    });
+
+    window.openLightbox = function(src, caption = '') {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    };
+
+    window.closeLightbox = function() {
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // Exponer estado mínimo necesario para botones inline del calendario anual
+    window.state = state;
+
+    // Iniciar aplicación
+    refreshIcons();
+    initFirebase();
+  </script>
+</body>
+</html>
