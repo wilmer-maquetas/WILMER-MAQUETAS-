@@ -1,16 +1,1280 @@
-<!-- ... existing code ... -->
-              <!-- Botones de acción -->
-              <div class="flex items-center gap-2 shrink-0">
-                <span id="autosave-status" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 mr-1 transition-opacity"></span>
-                <button onclick="saveCurrentClient()" id="btn-save-client" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-all active:scale-[0.98]">
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  <span>Guardar Cambios</span>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MaquetaStudio — Control de Clientes y Maquetas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Evitar zoom automático en iOS al enfocar inputs */
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Scrollbars suaves */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* Modo Oscuro Global */
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    html.dark .bg-white {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-slate-50 {
+      background-color: #0b1120 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #334155 !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.16) !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-100 {
+      border-color: #1e293b !important;
+    }
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-slate-400 {
+      color: #64748b !important;
+    }
+    html.dark .text-indigo-700 {
+      color: #a5b4fc !important;
+    }
+    html.dark .hover\:bg-slate-100:hover {
+      background-color: #1e293b !important;
+    }
+    html.dark .hover\:bg-slate-50:hover {
+      background-color: #172033 !important;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark .calendar-cell-empty {
+      background-color: #0f172a !important;
+    }
+    html.dark .calendar-cell-inactive {
+      background-color: #0b1120 !important;
+      opacity: 0.45;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col md:flex-row overflow-hidden select-none sm:select-auto">
+
+  <!-- OVERLAY MÓVIL SIDEBAR -->
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden transition-opacity"></div>
+
+  <!-- =======================================================================
+       BARRA LATERAL (SIDEBAR)
+       ======================================================================= -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out shrink-0 h-full">
+    <!-- Marca -->
+    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight text-base tracking-tight">MaquetaStudio</h1>
+          <p class="text-[11px] font-medium text-slate-500">Control de Clientes</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navegación Principal -->
+    <div class="p-3 space-y-1.5">
+      <button id="nav-calendar-btn" onclick="openCalendarView()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-50 text-indigo-700">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>Calendario</span>
+      </button>
+      <button id="nav-stats-btn" onclick="openStatsView()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Ingresos y Estadísticas</span>
+      </button>
+      <button onclick="openNewClientModal()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 mt-2 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Nuevo Cliente</span>
+      </button>
+    </div>
+
+    <!-- Buscador de Clientes -->
+    <div class="px-3 pb-2">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="sidebar-search" type="text" oninput="renderSidebarClients()" placeholder="Buscar cliente..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all" />
+      </div>
+    </div>
+
+    <!-- Lista de Clientes -->
+    <div class="px-4 py-1.5 flex items-center justify-between">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Clientes</span>
+      <span id="clients-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+    </div>
+    <div id="sidebar-clients-list" class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1">
+      <!-- Renderizado dinámico -->
+    </div>
+
+    <!-- Pie de Sidebar: Estado, Tema, Exportar/Importar y Cuenta -->
+    <div class="p-3 border-t border-slate-100 space-y-2 bg-slate-50/70">
+      <!-- Botones Respaldo -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="exportBackup()" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-all" title="Descargar copia de seguridad">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Exportar</span>
+        </button>
+        <button onclick="document.getElementById('import-backup-input').click()" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-all" title="Restaurar copia de seguridad">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Importar</span>
+        </button>
+        <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+      </div>
+
+      <!-- Tema y Cuenta -->
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <div id="sync-status-badge" class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 truncate">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="sync-status-text" class="truncate">Guardado en dispositivo</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-logout" onclick="handleLogout()" class="hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-rose-600 transition-colors" title="Cerrar sesión">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="toggleDarkMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-all" title="Cambiar tema">
+            <i id="theme-icon-desktop" data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span id="theme-label-desktop">Oscuro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       CONTENEDOR PRINCIPAL
+       ======================================================================= -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+
+    <!-- Cabecera Móvil -->
+    <header class="md:hidden h-14 px-3 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="toggleSidebar(true)" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <h2 id="mobile-header-title" class="font-bold text-slate-900 text-base truncate">Calendario</h2>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100" title="Cambiar tema">
+          <i id="theme-icon-mobile" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+        <button onclick="openNewClientModal()" class="p-2 rounded-xl bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área de Contenido Scrolleable -->
+    <main class="flex-1 overflow-y-auto p-3 sm:p-6">
+
+      <!-- ===================================================================
+           VISTA 1: CALENDARIO (MENSUAL Y ANUAL)
+           =================================================================== -->
+      <section id="view-calendar" class="max-w-7xl mx-auto space-y-5 animate-fade-in">
+        <!-- Controles del Calendario -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <div class="flex items-center gap-1">
+              <button onclick="navigateCalendar(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition-all" title="Anterior">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button onclick="goToToday()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-all">
+                Hoy
+              </button>
+              <button onclick="navigateCalendar(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition-all" title="Siguiente">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <h2 id="calendar-title" class="text-lg sm:text-xl font-extrabold text-slate-900 capitalize tracking-tight"></h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+              <button id="btn-mode-month" onclick="setCalendarMode('month')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-xs">
+                Mensual
+              </button>
+              <button id="btn-mode-year" onclick="setCalendarMode('year')" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                Anual (12 meses)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor del Calendario -->
+        <div id="calendar-container">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <!-- Leyenda de Clientes Programados -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
+              <span>Maquetas programadas en este período</span>
+            </h3>
+            <span id="legend-count" class="text-xs font-semibold text-slate-500">0 maquetas</span>
+          </div>
+          <div id="calendar-legend" class="flex flex-wrap gap-2">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VISTA 2: INGRESOS Y ESTADÍSTICAS
+           =================================================================== -->
+      <section id="view-stats" class="hidden max-w-7xl mx-auto space-y-5 animate-fade-in">
+        <!-- Encabezado y Filtros -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Ingresos y Estadísticas</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Resumen mensual de ingresos y control de estado de tus maquetas</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="stats-date-basis" onchange="renderStatsView()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <option value="endDate">Por fecha de finalización</option>
+              <option value="startDate">Por fecha de comienzo</option>
+            </select>
+            <div class="flex items-center gap-1">
+              <button onclick="changeStatsYear(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="stats-year-label" class="px-3 py-1.5 text-sm font-extrabold text-slate-900 min-w-[64px] text-center"></span>
+              <button onclick="changeStatsYear(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Tarjetas KPI -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ingresos del Año</p>
+            <p id="kpi-total-income" class="text-2xl font-extrabold text-emerald-600 mt-1">$0</p>
+            <p id="kpi-avg-income" class="text-[11px] text-slate-500 mt-1">Promedio: $0/maqueta</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Maquetas</p>
+            <p id="kpi-total-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Registradas este año</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-500">Pendientes</p>
+            <p id="kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Por comenzar</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-500">En Proceso</p>
+            <p id="kpi-inprogress" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">En fabricación</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-500">Finalizadas / Entreg.</p>
+            <p id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Completadas</p>
+          </div>
+        </div>
+
+        <!-- Gráfico de Barras Mensual -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Ingresos por Mes</h3>
+            <span class="text-xs text-slate-500">Haz clic en un mes en la tabla para ver detalles</span>
+          </div>
+          <div id="stats-bar-chart" class="h-48 flex items-end justify-between gap-1.5 sm:gap-3 pt-6 pb-2 px-1">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <!-- Tabla Desplegable de los 12 Meses -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Desglose Mensual (Enero — Diciembre)</h3>
+          </div>
+          <div id="stats-monthly-table" class="divide-y divide-slate-100">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <!-- Clientes sin fecha asignada -->
+        <div id="stats-undated-container" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Clientes sin fecha asignada</h3>
+          <div id="stats-undated-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VISTA 3: FICHA DEL CLIENTE
+           =================================================================== -->
+      <section id="view-client" class="hidden max-w-6xl mx-auto space-y-5 animate-fade-in">
+        <!-- Encabezado de Ficha -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="flex-1 min-w-0 space-y-2.5">
+              <div class="flex items-center gap-2 text-xs text-slate-500">
+                <button onclick="openCalendarView()" class="inline-flex items-center gap-1 hover:text-indigo-600 font-medium transition-colors">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                  <span>Volver al calendario</span>
                 </button>
-                <button onclick="confirmDeleteCurrentClient()" class="p-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition-all" title="Eliminar cliente">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <span>•</span>
+                <span>Ficha de Cliente</span>
               </div>
-<!-- ... existing code ... -->
+
+              <!-- Título editable (Nombre del cliente) -->
+              <input id="client-name-input" type="text" placeholder="Nombre del cliente..." class="w-full text-2xl sm:text-3xl font-extrabold text-slate-900 bg-transparent border-0 border-b-2 border-transparent hover:border-slate-200 focus:border-indigo-500 focus:outline-none px-0 py-0.5 transition-all" />
+
+              <!-- Selector de color y rango de fechas -->
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-medium text-slate-500">Color en calendario:</span>
+                  <div id="client-color-presets" class="flex flex-wrap items-center gap-1.5">
+                    <!-- Renderizado dinámico -->
+                  </div>
+                </div>
+                <span id="client-date-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                  <span id="client-date-badge-text">Sin fechas</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Estado y Botones de acción -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select id="client-status-select" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="Pendiente">Pendiente</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Finalizada">Finalizada</option>
+                <option value="Entregada">Entregada</option>
+              </select>
+
+              <span id="autosave-status" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 mr-1 transition-opacity"></span>
+
+              <button onclick="saveCurrentClient()" id="btn-save-client" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Guardar Cambios</span>
+              </button>
+
+              <button onclick="confirmDeleteCurrentClient()" class="p-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition-all" title="Eliminar cliente">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas de la Ficha -->
+          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto">
+            <button id="tab-btn-specs" onclick="switchClientTab('specs')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-50 text-indigo-700 shrink-0">
+              <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+              <span>Especificaciones de la Maqueta</span>
+            </button>
+            <button id="tab-btn-chat" onclick="switchClientTab('chat')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 shrink-0">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>Chat de Notas e Imágenes</span>
+              <span id="tab-chat-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button id="tab-btn-receipts" onclick="switchClientTab('receipts')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 shrink-0">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+              <span>Comprobantes y Capturas</span>
+              <span id="tab-receipts-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: ESPECIFICACIONES Y CASILLAS PERSONALIZABLES -->
+        <div id="tab-panel-specs" class="space-y-5">
+          <!-- Datos Fijos -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+              <span>Datos Fijos de la Maqueta</span>
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Maqueta</label>
+                <select id="spec-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                  <option value="Universidad">Universidad</option>
+                  <option value="Profesional">Profesional</option>
+                  <option value="Tesis">Tesis</option>
+                  <option value="Concurso">Concurso</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Universidad, Profesional o Materia</label>
+                <input id="spec-institution" type="text" placeholder="Ej. LUZ - Diseño Arquitectónico IV" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Fecha de Comienzo</label>
+                <input id="spec-startDate" type="date" onchange="updateClientDateBadge()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Fecha de Finalización</label>
+                <input id="spec-endDate" type="date" onchange="updateClientDateBadge()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tiempo de la Defensa de Tesis</label>
+                <input id="spec-thesisDefense" type="text" placeholder="Ej. 15 de Marzo / 2 semanas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Precio ($)</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+                  <input id="spec-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Escala</label>
+                <input id="spec-scale" type="text" placeholder="Ej. 1:50, 1:100, 1:200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Medidas</label>
+                <input id="spec-dimensions" type="text" placeholder="Ej. 75 x 55 cm" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Marco</label>
+                <input id="spec-frameType" type="text" placeholder="Ej. Madera pino negro, Acrílico..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Base</label>
+                <input id="spec-baseType" type="text" placeholder="Ej. MDF 9mm, Madera balsa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Paleta de Colores</label>
+                <input id="spec-colorPalette" type="text" placeholder="Ej. Monocromática blanca, madera natural y gris concreto..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Materiales</label>
+                <textarea id="spec-materials" rows="3" placeholder="Cartón batería, madera balsa, acetato, cartulina..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Materiales Especiales</label>
+                <textarea id="spec-specialMaterials" rows="3" placeholder="Luces LED, resina epóxica, vegetación especial, filamento..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Técnicas Especiales en la Maqueta</label>
+                <textarea id="spec-specialTechniques" rows="3" placeholder="Corte láser, impresión 3D, curvas de nivel, texturizado..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-y"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Casillas Personalizadas -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="plus-square" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Casillas Personalizadas</span>
+                </h3>
+                <p class="text-xs text-slate-500">Agrega cualquier campo extra que necesites para esta maqueta</p>
+              </div>
+              <button onclick="addCustomField()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Agregar nueva casilla</span>
+              </button>
+            </div>
+
+            <div id="custom-fields-container" class="space-y-3">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: CHAT DE NOTAS E IMÁGENES -->
+        <div id="tab-panel-chat" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[65dvh] min-h-[420px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Chat de Notas e Imágenes</h3>
+              <p class="text-[11px] text-slate-500">Escribe apuntes rápidos, sube fotos o pega capturas con Ctrl+V</p>
+            </div>
+          </div>
+
+          <!-- Mensajes -->
+          <div id="chat-messages-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+            <!-- Renderizado dinámico -->
+          </div>
+
+          <!-- Previsualización de imagen pendiente en chat -->
+          <div id="chat-image-preview-bar" class="hidden px-4 py-2 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="chat-image-preview-thumb" src="" alt="Vista previa" class="w-12 h-12 rounded-lg object-cover border border-slate-300" />
+              <span class="text-xs font-medium text-slate-600 truncate">Imagen lista para enviar</span>
+            </div>
+            <button onclick="clearChatPendingImage()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-rose-600">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Barra de envío -->
+          <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-slate-100 bg-white flex items-end gap-2">
+            <input id="chat-image-input" type="file" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)" />
+            <button type="button" onclick="document.getElementById('chat-image-input').click()" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-all shrink-0" title="Adjuntar imagen">
+              <i data-lucide="image-plus" class="w-5 h-5"></i>
+            </button>
+            <textarea id="chat-text-input" rows="1" placeholder="Escribe una nota o pega una imagen (Ctrl+V)..." onkeydown="handleChatKeydown(event)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-none max-h-28"></textarea>
+            <button type="submit" id="btn-send-chat" class="p-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all shrink-0 flex items-center gap-1.5">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Enviar</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- PANEL 3: COMPROBANTES DE PAGO Y CAPTURAS -->
+        <div id="tab-panel-receipts" class="hidden space-y-4">
+          <!-- Formulario de carga -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-600"></i>
+              <span>Cargar Comprobante de Pago o Captura</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Categoría</label>
+                <select id="receipt-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                  <option value="Comprobante de Pago">Comprobante de Pago</option>
+                  <option value="Captura">Captura</option>
+                  <option value="Avance">Avance</option>
+                  <option value="Referencia">Referencia</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Descripción o Nota (opcional)</label>
+                <input id="receipt-caption" type="text" placeholder="Ej. Abono 50% Zelle, Referencia fachada..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="receipt-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleUploadReceipts(event)" />
+              <button onclick="document.getElementById('receipt-file-input').click()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                <span>Seleccionar Imágenes</span>
+              </button>
+              <span class="text-xs text-slate-500">Las imágenes se comprimen automáticamente para guardarse sin problemas.</span>
+            </div>
+          </div>
+
+          <!-- Filtros y Galería -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="receipt-filters" class="flex flex-wrap gap-1.5">
+                <!-- Renderizado dinámico -->
+              </div>
+            </div>
+            <div id="receipts-gallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: NUEVO CLIENTE
+       ======================================================================= -->
+  <div id="modal-new-client" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">Nuevo Cliente / Maqueta</h3>
+        <button onclick="closeNewClientModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleCreateClient(event)" class="p-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Cliente *</label>
+          <input id="new-client-name" type="text" required placeholder="Ej. María González" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de Comienzo</label>
+            <input id="new-client-start" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de Finalización</label>
+            <input id="new-client-end" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tipo de Maqueta</label>
+            <select id="new-client-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+              <option value="Universidad">Universidad</option>
+              <option value="Profesional">Profesional</option>
+              <option value="Tesis">Tesis</option>
+              <option value="Concurso">Concurso</option>
+              <option value="Personal">Personal</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Precio ($)</label>
+            <input id="new-client-price" type="number" step="0.01" min="0" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Color en el Calendario</label>
+          <div id="new-client-colors" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeNewClientModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-sm font-semibold">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-create-client" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all">
+            Crear Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: DETALLE DEL DÍA (CUANDO HAY VARIOS CLIENTES EN UN DÍA)
+       ======================================================================= -->
+  <div id="modal-day-detail" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-sm shadow-2xl overflow-hidden animate-fade-in">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="day-detail-title" class="font-bold text-slate-900 text-base capitalize"></h3>
+        <button onclick="closeDayDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="day-detail-list" class="p-4 space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: CONFIRMACIÓN PERSONALIZADA
+       ======================================================================= -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-sm shadow-2xl overflow-hidden animate-fade-in p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-slate-900 text-base">Confirmar acción</h3>
+          <p id="confirm-message" class="text-xs text-slate-500 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: VISOR DE IMÁGENES (LIGHTBOX)
+       ======================================================================= -->
+  <div id="modal-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div onclick="event.stopPropagation()" class="max-w-4xl max-h-[90dvh] flex flex-col items-center gap-3">
+      <img id="lightbox-img" src="" alt="Vista ampliada" class="max-w-full max-h-[80dvh] rounded-xl object-contain shadow-2xl" />
+      <p id="lightbox-caption" class="text-white/90 text-sm font-medium text-center"></p>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: INICIO DE SESIÓN FIREBASE (SOLO SI CONFIGURAS MY_FIREBASE_CONFIG)
+       ======================================================================= -->
+  <div id="modal-auth" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-sm shadow-2xl overflow-hidden animate-fade-in p-6 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="cloud" class="w-6 h-6"></i>
+        </div>
+        <h3 id="auth-modal-title" class="font-extrabold text-slate-900 text-lg">Iniciar sesión en la nube</h3>
+        <p class="text-xs text-slate-500">Sincroniza tus clientes entre tu PC y tu iPhone</p>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label>
+          <input id="auth-email" type="email" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <p id="auth-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 p-2.5 rounded-xl"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm">
+          Entrar
+        </button>
+      </form>
+      <div class="text-center">
+        <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs font-semibold text-indigo-600 hover:underline">
+          ¿No tienes cuenta? Crear cuenta gratis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =======================================================================
+       LÓGICA DE LA APLICACIÓN
+       ======================================================================= -->
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN OPCIONAL DE FIREBASE PROPIO (VER GUÍA DE FIREBASE)
+    // =========================================================================
+    const MY_FIREBASE_CONFIG = null;
+
+    // =========================================================================
+    // PALETA DE COLORES EXACTA Y UTILIDADES
+    // =========================================================================
+    const COLOR_PALETTE = [
+      { name: 'Orange Deep', hex: '#FF5A00' },
+      { name: 'Orange',      hex: '#FF9700' },
+      { name: 'Yellow',      hex: '#FFCC00' },
+      { name: 'Purple',      hex: '#563CF3' },
+      { name: 'Blue',        hex: '#2495FF' },
+      { name: 'Light Blue',  hex: '#00DBEE' },
+      { name: 'Red',         hex: '#F6042E' },
+      { name: 'Pink',        hex: '#FF62D7' },
+      { name: 'Pink Sand',   hex: '#FEBAFF' },
+      { name: 'Deep Green',  hex: '#008B5E' },
+      { name: 'Green',       hex: '#62C435' },
+      { name: 'Light Green', hex: '#A6FE5A' },
+      { name: 'Black',       hex: '#000000' }
+    ];
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const DAY_HEADERS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const RECEIPT_CATEGORIES = ['Todos', 'Comprobante de Pago', 'Captura', 'Avance', 'Referencia'];
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'maqueta-studio-app';
+
+    // Estado Global
+    const state = {
+      clients: [],
+      notesByClient: {},
+      receiptsByClient: {},
+      activeView: 'calendar', // 'calendar' | 'stats' | 'client'
+      calendarMode: 'month',  // 'month' | 'year'
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(),
+      statsYear: new Date().getFullYear(),
+      expandedStatsMonths: {},
+      selectedClientId: null,
+      activeClientTab: 'specs', // 'specs' | 'chat' | 'receipts'
+      editingColor: COLOR_PALETTE[0].hex,
+      editingCustomFields: [],
+      newClientColor: COLOR_PALETTE[0].hex,
+      receiptFilter: 'Todos',
+      chatPendingImage: null,
+      darkMode: false
+    };
+
+    // Referencias Firebase (si está activo)
+    let fbApp = null;
+    let db = null;
+    let auth = null;
+    let fs = null;
+    let fbAuthMod = null;
+    let currentUser = null;
+    let unsubClients = null;
+    let unsubNotes = null;
+    let unsubReceipts = null;
+    let isRegisterMode = false;
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function generateId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getContrastColor(hex) {
+      if (!hex || hex.length < 7) return '#FFFFFF';
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 150 ? '#0F172A' : '#FFFFFF';
+    }
+
+    function formatDateShort(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+    }
+
+    function toDateKey(year, month, day) {
+      const m = String(month + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${year}-${m}-${d}`;
+    }
+
+    function parsePrice(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      const cleaned = String(val || '').replace(/[^0-9.,-]/g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatMoney(num) {
+      const n = parsePrice(num);
+      return '$' + n.toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-indigo-600';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto animate-fade-in`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      refreshIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // Compresión automática de imágenes para chat y comprobantes
+    function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // ALMACENAMIENTO LOCAL PERMANENTE (IndexedDB)
+    // =========================================================================
+    const IDB_NAME = 'MaquetaStudioDB';
+    const IDB_STORE = 'appState';
+
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalState() {
+      try {
+        const idb = await openLocalDB();
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          clients: state.clients,
+          notesByClient: state.notesByClient,
+          receiptsByClient: state.receiptsByClient,
+          darkMode: state.darkMode
+        }, 'main');
+      } catch (e) {
+        console.warn('No se pudo guardar en IndexedDB:', e);
+      }
+    }
+
+    async function loadLocalState() {
+      try {
+        const idb = await openLocalDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get('main');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // MODO OSCURO
+    // =========================================================================
+    function applyDarkMode(isDark) {
+      state.darkMode = !!isDark;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const iconName = state.darkMode ? 'sun' : 'moon';
+      const label = state.darkMode ? 'Claro' : 'Oscuro';
+      const dIcon = document.getElementById('theme-icon-desktop');
+      const mIcon = document.getElementById('theme-icon-mobile');
+      const dLabel = document.getElementById('theme-label-desktop');
+      if (dIcon) dIcon.setAttribute('data-lucide', iconName);
+      if (mIcon) mIcon.setAttribute('data-lucide', iconName);
+      if (dLabel) dLabel.textContent = label;
+      refreshIcons();
+    }
+
+    window.toggleDarkMode = async function() {
+      applyDarkMode(!state.darkMode);
+      if (currentUser && db && fs) {
+        try {
+          const prefRef = fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
+          await fs.setDoc(prefRef, { darkMode: state.darkMode }, { merge: true });
+        } catch (e) {}
+      } else {
+        await saveLocalState();
+      }
+    };
+
+    // =========================================================================
+    // INICIALIZACIÓN HÍBRIDA (FIREBASE O LOCAL INDEXEDDB)
+    // =========================================================================
+    function setSyncBadge(text, isCloud = false) {
+      const el = document.getElementById('sync-status-text');
+      const badge = document.getElementById('sync-status-badge');
+      if (el) el.textContent = text;
+      if (badge) {
+        badge.className = isCloud
+          ? 'flex items-center gap-1.5 text-[11px] font-medium text-indigo-600 truncate'
+          : 'flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 truncate';
+      }
+    }
+
+    async function initApp() {
+      // 1. Cargar preferencia de tema y datos locales de inmediato para que nunca bloquee
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const localData = await loadLocalState();
+      if (localData) {
+        state.clients = Array.isArray(localData.clients) ? localData.clients : [];
+        state.notesByClient = localData.notesByClient || {};
+        state.receiptsByClient = localData.receiptsByClient || {};
+        applyDarkMode(typeof localData.darkMode === 'boolean' ? localData.darkMode : prefersDark);
+      } else {
+        applyDarkMode(prefersDark);
+      }
+
+      renderSidebarClients();
+      renderCalendar();
+
+      // 2. Verificar si existe configuración de Firebase (propia o del entorno)
+      let fbConfig = MY_FIREBASE_CONFIG;
+      let isCustomFirebase = !!MY_FIREBASE_CONFIG;
+      if (!fbConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { fbConfig = JSON.parse(__firebase_config); } catch (e) {}
+      }
+
+      if (!fbConfig) {
+        setSyncBadge('Guardado en dispositivo', false);
+        return;
+      }
+
+      // 3. Cargar módulos de Firebase dinámicamente con timeout para iOS
+      try {
+        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000));
+        const [appMod, authMod, fsMod] = await Promise.race([
+          Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]),
+          timeoutPromise
+        ]);
+
+        fbApp = appMod.initializeApp(fbConfig);
+        auth = authMod.getAuth(fbApp);
+        db = fsMod.getFirestore(fbApp);
+        fbAuthMod = authMod;
+        fs = fsMod;
+
+        if (isCustomFirebase) {
+          // Modo cuenta personal (Correo y contraseña)
+          authMod.onAuthStateChanged(auth, (user) => {
+            if (user) {
+              currentUser = user;
+              document.getElementById('modal-auth').classList.add('hidden');
+              document.getElementById('modal-auth').classList.remove('flex');
+              document.getElementById('btn-logout').classList.remove('hidden');
+              setSyncBadge('Nube: ' + (user.email || 'Conectado'), true);
+              subscribeCloudData(user.uid);
+            } else {
+              currentUser = null;
+              document.getElementById('btn-logout').classList.add('hidden');
+              document.getElementById('modal-auth').classList.remove('hidden');
+              document.getElementById('modal-auth').classList.add('flex');
+            }
+          });
+        } else {
+          // Modo entorno Canvas (Token o Anónimo)
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (currentUser) {
+            setSyncBadge('Sincronizado en la nube', true);
+            subscribeCloudData(currentUser.uid);
+          }
+        }
+      } catch (err) {
+        console.warn('Usando modo local (IndexedDB):', err);
+        setSyncBadge('Guardado en dispositivo', false);
+      }
+    }
+
+    function subscribeCloudData(uid) {
+      if (unsubClients) unsubClients();
+      if (unsubNotes) unsubNotes();
+      if (unsubReceipts) unsubReceipts();
+
+      const clientsCol = fs.collection(db, 'artifacts', appId, 'users', uid, 'clients');
+      unsubClients = fs.onSnapshot(clientsCol, (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.clients = list;
+        renderSidebarClients();
+        if (state.activeView === 'calendar') renderCalendar();
+        if (state.activeView === 'stats') renderStatsView();
+      }, (err) => console.error('Error clientes:', err));
+
+      const notesCol = fs.collection(db, 'artifacts', appId, 'users', uid, 'notes');
+      unsubNotes = fs.onSnapshot(notesCol, (snap) => {
+        const grouped = {};
+        snap.forEach(d => {
+          const item = { id: d.id, ...d.data() };
+          if (!grouped[item.clientId]) grouped[item.clientId] = [];
+          grouped[item.clientId].push(item);
+        });
+        Object.keys(grouped).forEach(cid => grouped[cid].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)));
+        state.notesByClient = grouped;
+        if (state.activeView === 'client' && state.selectedClientId) {
+          renderChatMessages();
+          updateTabCounts();
+        }
+      }, (err) => console.error('Error notas:', err));
+
+      const receiptsCol = fs.collection(db, 'artifacts', appId, 'users', uid, 'receipts');
+      unsubReceipts = fs.onSnapshot(receiptsCol, (snap) => {
+        const grouped = {};
+        snap.forEach(d => {
+          const item = { id: d.id, ...d.data() };
+          if (!grouped[item.clientId]) grouped[item.clientId] = [];
+          grouped[item.clientId].push(item);
+        });
+        Object.keys(grouped).forEach(cid => grouped[cid].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+        state.receiptsByClient = grouped;
+        if (state.activeView === 'client' && state.selectedClientId) {
+          renderReceiptsGallery();
+          updateTabCounts();
+        }
+      }, (err) => console.error('Error comprobantes:', err));
+
+      // Cargar tema guardado
+      const prefRef = fs.doc(db, 'artifacts', appId, 'users', uid, 'settings', 'preferences');
+      fs.getDoc(prefRef).then(snap => {
+        if (snap.exists() && typeof snap.data().darkMode === 'boolean') {
+          applyDarkMode(snap.data().darkMode);
+        }
+      }).catch(() => {});
+    }
+
+    // Autenticación Email/Password (para Firebase propio)
+    window.toggleAuthMode = function() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('auth-modal-title').textContent = isRegisterMode ? 'Crear cuenta gratis' : 'Iniciar sesión en la nube';
+      document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Crear cuenta' : 'Entrar';
+      document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? '¿Ya tienes cuenta? Iniciar sesión' : '¿No tienes cuenta? Crear cuenta gratis';
+      document.getElementById('auth-error-msg').classList.add('hidden');
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      if (!auth || !fbAuthMod) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error-msg');
+      const btn = document.getElementById('auth-submit-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+
+      try {
+        if (isRegisterMode) {
+          await fbAuthMod.createUserWithEmailAndPassword(auth, email, pass);
+          showToast('Cuenta creada correctamente');
+        } else {
+          await fbAuthMod.signInWithEmailAndPassword(auth, email, pass);
+          showToast('Sesión iniciada');
+        }
+      } catch (err) {
+        errEl.textContent = err.code === 'auth/invalid-credential'
+          ? 'Correo o contraseña incorrectos.'
+          : err.code === 'auth/email-already-in-use'
+          ? 'Este correo ya está registrado. Inicia sesión.'
+          : 'Error: ' + err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.handleLogout = async function() {
+      if (auth && fbAuthMod) {
+        await fbAuthMod.signOut(auth);
+        showToast('Sesión cerrada');
+      }
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN Y SIDEBAR
+    // =========================================================================
+    window.toggleSidebar = function(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    };
+
     window.openCalendarView = function() {
       flushAutoSave();
       state.activeView = 'calendar';
@@ -40,9 +1304,558 @@
       renderSidebarClients();
       renderStatsView();
     };
-<!-- ... existing code ... -->
+
+    window.renderSidebarClients = function() {
+      const container = document.getElementById('sidebar-clients-list');
+      const countEl = document.getElementById('clients-count');
+      const search = (document.getElementById('sidebar-search')?.value || '').toLowerCase().trim();
+      if (!container) return;
+
+      const filtered = state.clients.filter(c =>
+        (c.name || '').toLowerCase().includes(search) ||
+        (c.institution || '').toLowerCase().includes(search)
+      );
+
+      if (countEl) countEl.textContent = state.clients.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-3">
+            <p class="text-xs text-slate-400 font-medium">${state.clients.length === 0 ? 'Aún no tienes clientes.' : 'Sin resultados.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const active = state.selectedClientId === c.id;
+        const dateRange = c.startDate || c.endDate
+          ? `${formatDateShort(c.startDate)} → ${formatDateShort(c.endDate)}`
+          : 'Sin fechas';
+        return `
+          <button onclick="openClientProfile('${c.id}')" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${active ? 'bg-indigo-50 text-indigo-700' : 'hover:bg-slate-100 text-slate-700'}">
+            <span class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/50 shadow-xs" style="background-color: ${c.color || '#563CF3'}"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold truncate">${escapeHtml(c.name)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${dateRange}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    };
+
     // =========================================================================
-    // FICHA DEL CLIENTE (ESPECIFICACIONES, CASILLAS Y GUARDADO AUTOMÁTICO)
+    // CALENDARIO (MENSUAL Y ANUAL CON RESALTADO DE CUADRO COMPLETO)
+    // =========================================================================
+    function getClientsForDate(dateKey) {
+      return state.clients.filter(c => {
+        const start = c.startDate || c.endDate;
+        const end = c.endDate || c.startDate;
+        if (!start && !end) return false;
+        const minD = start <= end ? start : end;
+        const maxD = start <= end ? end : start;
+        return dateKey >= minD && dateKey <= maxD;
+      });
+    }
+
+    function buildCellBackground(clients) {
+      if (!clients || clients.length === 0) return '';
+      if (clients.length === 1) return `background-color: ${clients[0].color || '#563CF3'};`;
+      const step = 100 / clients.length;
+      const stops = clients.map((c, idx) => {
+        const col = c.color || '#563CF3';
+        return `${col} ${(idx * step).toFixed(2)}%, ${col} ${((idx + 1) * step).toFixed(2)}%`;
+      }).join(', ');
+      return `background: linear-gradient(135deg, ${stops});`;
+    }
+
+    window.setCalendarMode = function(mode) {
+      state.calendarMode = mode;
+      document.getElementById('btn-mode-month').className = mode === 'month'
+        ? 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-xs'
+        : 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+      document.getElementById('btn-mode-year').className = mode === 'year'
+        ? 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-xs'
+        : 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+      renderCalendar();
+    };
+
+    window.navigateCalendar = function(delta) {
+      if (state.calendarMode === 'year') {
+        state.currentYear += delta;
+      } else {
+        state.currentMonth += delta;
+        if (state.currentMonth < 0) {
+          state.currentMonth = 11;
+          state.currentYear -= 1;
+        } else if (state.currentMonth > 11) {
+          state.currentMonth = 0;
+          state.currentYear += 1;
+        }
+      }
+      renderCalendar();
+    };
+
+    window.goToToday = function() {
+      const now = new Date();
+      state.currentYear = now.getFullYear();
+      state.currentMonth = now.getMonth();
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('calendar-title');
+      const container = document.getElementById('calendar-container');
+      const todayKey = toDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+      if (state.calendarMode === 'month') {
+        titleEl.textContent = `${MONTH_NAMES[state.currentMonth]} ${state.currentYear}`;
+        container.innerHTML = renderMonthGrid(state.currentYear, state.currentMonth, todayKey);
+      } else {
+        titleEl.textContent = `Año ${state.currentYear}`;
+        let html = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">`;
+        for (let m = 0; m < 12; m++) {
+          html += renderMiniMonthCard(state.currentYear, m, todayKey);
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+
+      renderCalendarLegend();
+      refreshIcons();
+    }
+
+    function renderMonthGrid(year, month, todayKey) {
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+            ${DAY_HEADERS.map(d => `<div class="py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">${d}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 auto-rows-fr">
+      `;
+
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[82px] sm:min-h-[110px] border-b border-r border-slate-100 calendar-cell-inactive bg-slate-50/40"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = toDateKey(year, month, day);
+        const dayClients = getClientsForDate(key);
+        const isToday = key === todayKey;
+        const hasClients = dayClients.length > 0;
+        const bgStyle = buildCellBackground(dayClients);
+        const primaryContrast = hasClients ? getContrastColor(dayClients[0].color || '#563CF3') : '';
+
+        const clickAction = dayClients.length === 1
+          ? `openClientProfile('${dayClients[0].id}')`
+          : dayClients.length > 1
+          ? `openDayDetailModal('${key}')`
+          : '';
+
+        html += `
+          <div ${clickAction ? `onclick="${clickAction}"` : ''} style="${bgStyle}" class="min-h-[82px] sm:min-h-[110px] p-1.5 sm:p-2 border-b border-r border-slate-200/70 flex flex-col justify-between relative transition-all ${hasClients ? 'cursor-pointer hover:brightness-95' : 'calendar-cell-empty bg-white'} ${isToday ? 'ring-2 ring-inset ring-indigo-600 z-10' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold ${isToday ? 'bg-indigo-600 text-white shadow-sm' : ''}" style="${!isToday && hasClients ? `color: ${primaryContrast}; background: rgba(0,0,0,0.12);` : ''}">${day}</span>
+              ${dayClients.length > 1 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-black/30 text-white">${dayClients.length}</span>` : ''}
+            </div>
+            <div class="mt-1 space-y-1 overflow-hidden">
+              ${dayClients.slice(0, 3).map(c => {
+                const txtCol = getContrastColor(c.color || '#563CF3');
+                return `
+                  <div onclick="event.stopPropagation(); openClientProfile('${c.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold truncate shadow-xs" style="background-color: ${dayClients.length > 1 ? c.color : 'rgba(0,0,0,0.18)'}; color: ${dayClients.length > 1 ? txtCol : primaryContrast};">
+                    ${escapeHtml(c.name)}
+                  </div>
+                `;
+              }).join('')}
+              ${dayClients.length > 3 ? `<div class="text-[10px] font-bold text-white bg-black/35 px-1.5 rounded-md inline-block">+${dayClients.length - 3} más</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const totalCells = startOffset + daysInMonth;
+      const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 0; i < remainder; i++) {
+        html += `<div class="min-h-[82px] sm:min-h-[110px] border-b border-r border-slate-100 calendar-cell-inactive bg-slate-50/40"></div>`;
+      }
+
+      html += `</div></div>`;
+      return html;
+    }
+
+    function renderMiniMonthCard(year, month, todayKey) {
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div class="aspect-square"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = toDateKey(year, month, day);
+        const dayClients = getClientsForDate(key);
+        const isToday = key === todayKey;
+        const hasClients = dayClients.length > 0;
+        const bgStyle = buildCellBackground(dayClients);
+        const contrast = hasClients ? getContrastColor(dayClients[0].color || '#563CF3') : '';
+        const titleAttr = hasClients ? dayClients.map(c => c.name).join(', ') : '';
+        const clickAction = dayClients.length === 1
+          ? `openClientProfile('${dayClients[0].id}')`
+          : dayClients.length > 1
+          ? `openDayDetailModal('${key}')`
+          : `jumpToMonth(${month})`;
+
+        cells += `
+          <button onclick="${clickAction}" title="${escapeHtml(titleAttr)}" style="${bgStyle}${hasClients ? `color: ${contrast};` : ''}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition-transform hover:scale-110 ${isToday ? 'ring-2 ring-indigo-600' : ''} ${!hasClients ? 'text-slate-600 hover:bg-slate-100' : 'shadow-xs'}">
+            ${day}
+          </button>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:border-indigo-300 transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <button onclick="jumpToMonth(${month})" class="text-sm font-extrabold text-slate-900 hover:text-indigo-600 transition-colors">${MONTH_NAMES[month]}</button>
+            <span class="text-[10px] font-semibold text-slate-400">${year}</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center mb-1">
+            ${['L','M','X','J','V','S','D'].map(d => `<span class="text-[9px] font-bold text-slate-400">${d}</span>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${cells}
+          </div>
+        </div>
+      `;
+    }
+
+    window.jumpToMonth = function(month) {
+      state.currentMonth = month;
+      setCalendarMode('month');
+    };
+
+    function renderCalendarLegend() {
+      const container = document.getElementById('calendar-legend');
+      const countEl = document.getElementById('legend-count');
+      const periodStart = state.calendarMode === 'year'
+        ? toDateKey(state.currentYear, 0, 1)
+        : toDateKey(state.currentYear, state.currentMonth, 1);
+      const periodEnd = state.calendarMode === 'year'
+        ? toDateKey(state.currentYear, 11, 31)
+        : toDateKey(state.currentYear, state.currentMonth, new Date(state.currentYear, state.currentMonth + 1, 0).getDate());
+
+      const active = state.clients.filter(c => {
+        const s = c.startDate || c.endDate;
+        const e = c.endDate || c.startDate;
+        if (!s && !e) return false;
+        const minD = s <= e ? s : e;
+        const maxD = s <= e ? e : s;
+        return maxD >= periodStart && minD <= periodEnd;
+      });
+
+      countEl.textContent = `${active.length} ${active.length === 1 ? 'maqueta' : 'maquetas'}`;
+
+      if (active.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400">No hay maquetas programadas en este período. Crea un cliente y asigna sus fechas para verlas resaltadas aquí.</p>`;
+        return;
+      }
+
+      container.innerHTML = active.map(c => {
+        const col = c.color || '#563CF3';
+        const txt = getContrastColor(col);
+        return `
+          <button onclick="openClientProfile('${c.id}')" style="background-color: ${col}; color: ${txt};" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs hover:brightness-95 transition-all">
+            <span>${escapeHtml(c.name)}</span>
+            <span class="opacity-80 text-[10px] font-semibold">(${formatDateShort(c.startDate)} → ${formatDateShort(c.endDate)})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.openDayDetailModal = function(dateKey) {
+      const clients = getClientsForDate(dateKey);
+      const [y, m, d] = dateKey.split('-');
+      document.getElementById('day-detail-title').textContent = `${parseInt(d, 10)} de ${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+      document.getElementById('day-detail-list').innerHTML = clients.map(c => {
+        const col = c.color || '#563CF3';
+        const txt = getContrastColor(col);
+        return `
+          <button onclick="closeDayDetailModal(); openClientProfile('${c.id}')" style="background-color: ${col}; color: ${txt};" class="w-full p-3 rounded-xl flex items-center justify-between text-left shadow-xs hover:brightness-95 transition-all">
+            <div>
+              <p class="font-bold text-sm">${escapeHtml(c.name)}</p>
+              <p class="text-[11px] opacity-85">${formatDateShort(c.startDate)} → ${formatDateShort(c.endDate)}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-black/20">${escapeHtml(c.status || 'Pendiente')}</span>
+          </button>
+        `;
+      }).join('');
+      const modal = document.getElementById('modal-day-detail');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDayDetailModal = function() {
+      const modal = document.getElementById('modal-day-detail');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // =========================================================================
+    // INGRESOS Y ESTADÍSTICAS
+    // =========================================================================
+    window.changeStatsYear = function(delta) {
+      state.statsYear += delta;
+      renderStatsView();
+    };
+
+    window.toggleStatsMonth = function(monthIdx) {
+      state.expandedStatsMonths[monthIdx] = !state.expandedStatsMonths[monthIdx];
+      renderStatsView();
+    };
+
+    window.quickUpdateClientStatus = async function(clientId, newStatus) {
+      const idx = state.clients.findIndex(c => c.id === clientId);
+      if (idx === -1) return;
+      state.clients[idx].status = newStatus;
+      state.clients[idx].updatedAt = Date.now();
+      renderStatsView();
+
+      try {
+        if (currentUser && db && fs) {
+          const ref = fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'clients', clientId);
+          await fs.updateDoc(ref, { status: newStatus, updatedAt: Date.now() });
+        } else {
+          await saveLocalState();
+        }
+        showToast('Estado actualizado');
+      } catch (e) {
+        showToast('Error actualizando estado', 'error');
+      }
+    };
+
+    window.renderStatsView = function() {
+      const year = state.statsYear;
+      const basis = document.getElementById('stats-date-basis')?.value || 'endDate';
+      document.getElementById('stats-year-label').textContent = year;
+
+      const monthly = Array.from({ length: 12 }, () => ({ clients: [], income: 0 }));
+      const undated = [];
+      let totalIncome = 0;
+      let totalCount = 0;
+      let pending = 0;
+      let inProgress = 0;
+      let done = 0;
+
+      state.clients.forEach(c => {
+        const refDate = c[basis] || c.endDate || c.startDate;
+        if (!refDate) {
+          undated.push(c);
+          return;
+        }
+        const parts = refDate.split('-');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        if (y !== year || m < 0 || m > 11) return;
+
+        const price = parsePrice(c.price);
+        monthly[m].clients.push(c);
+        monthly[m].income += price;
+        totalIncome += price;
+        totalCount++;
+
+        const st = c.status || 'Pendiente';
+        if (st === 'Pendiente') pending++;
+        else if (st === 'En proceso') inProgress++;
+        else done++;
+      });
+
+      // KPIs
+      document.getElementById('kpi-total-income').textContent = formatMoney(totalIncome);
+      document.getElementById('kpi-avg-income').textContent = `Promedio: ${formatMoney(totalCount ? totalIncome / totalCount : 0)}/maqueta`;
+      document.getElementById('kpi-total-count').textContent = totalCount;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-inprogress').textContent = inProgress;
+      document.getElementById('kpi-done').textContent = done;
+
+      // Gráfico de barras
+      const maxIncome = Math.max(...monthly.map(m => m.income), 1);
+      document.getElementById('stats-bar-chart').innerHTML = monthly.map((m, idx) => {
+        const pct = Math.max(Math.round((m.income / maxIncome) * 100), m.income > 0 ? 8 : 2);
+        return `
+          <div onclick="toggleStatsMonth(${idx})" class="flex-1 flex flex-col items-center justify-end h-full cursor-pointer group">
+            <span class="text-[10px] font-bold text-slate-600 mb-1 opacity-80 group-hover:opacity-100 truncate max-w-full">${m.income > 0 ? formatMoney(m.income) : ''}</span>
+            <div class="w-full max-w-[36px] rounded-t-lg transition-all ${m.income > 0 ? 'bg-indigo-600 group-hover:bg-indigo-500' : 'bg-slate-200'}" style="height: ${pct}%"></div>
+            <span class="text-[10px] font-bold text-slate-500 mt-1.5">${MONTH_SHORT[idx]}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Tabla desplegable mensual
+      document.getElementById('stats-monthly-table').innerHTML = monthly.map((m, idx) => {
+        const isOpen = !!state.expandedStatsMonths[idx];
+        const doneCount = m.clients.filter(c => c.status === 'Finalizada' || c.status === 'Entregada').length;
+        return `
+          <div>
+            <button onclick="toggleStatsMonth(${idx})" class="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <i data-lucide="${isOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-slate-400"></i>
+                <span class="font-bold text-sm text-slate-900">${MONTH_NAMES[idx]}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${m.clients.length} ${m.clients.length === 1 ? 'maqueta' : 'maquetas'}</span>
+                ${doneCount > 0 ? `<span class="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${doneCount} listas</span>` : ''}
+              </div>
+              <span class="font-extrabold text-sm ${m.income > 0 ? 'text-emerald-600' : 'text-slate-400'}">${formatMoney(m.income)}</span>
+            </button>
+            ${isOpen ? `
+              <div class="px-4 pb-3 pt-1 bg-slate-50/70 space-y-2">
+                ${m.clients.length === 0 ? `<p class="text-xs text-slate-400 pl-7">Sin maquetas en ${MONTH_NAMES[idx]}.</p>` : m.clients.map(c => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+                    <button onclick="openClientProfile('${c.id}')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${c.color || '#563CF3'}"></span>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(c.name)}</p>
+                        <p class="text-[10px] text-slate-500">${formatDateShort(c.startDate)} → ${formatDateShort(c.endDate)}</p>
+                      </div>
+                    </button>
+                    <div class="flex items-center gap-2">
+                      <select onchange="quickUpdateClientStatus('${c.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold">
+                        ${['Pendiente', 'En proceso', 'Finalizada', 'Entregada'].map(st => `<option value="${st}" ${(c.status || 'Pendiente') === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <span class="text-xs font-extrabold text-emerald-600 min-w-[60px] text-right">${formatMoney(c.price)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Sin fecha
+      const undatedWrap = document.getElementById('stats-undated-container');
+      if (undated.length > 0) {
+        undatedWrap.classList.remove('hidden');
+        document.getElementById('stats-undated-list').innerHTML = undated.map(c => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <button onclick="openClientProfile('${c.id}')" class="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-indigo-600">
+              <span class="w-3 h-3 rounded-full" style="background-color: ${c.color || '#563CF3'}"></span>
+              <span>${escapeHtml(c.name)}</span>
+            </button>
+            <span class="text-xs font-bold text-slate-500">${formatMoney(c.price)}</span>
+          </div>
+        `).join('');
+      } else {
+        undatedWrap.classList.add('hidden');
+      }
+
+      refreshIcons();
+    };
+
+    // =========================================================================
+    // CREAR NUEVO CLIENTE
+    // =========================================================================
+    window.openNewClientModal = function() {
+      const nextColor = COLOR_PALETTE[state.clients.length % COLOR_PALETTE.length].hex;
+      state.newClientColor = nextColor;
+      document.getElementById('new-client-name').value = '';
+      document.getElementById('new-client-start').value = '';
+      document.getElementById('new-client-end').value = '';
+      document.getElementById('new-client-type').value = 'Universidad';
+      document.getElementById('new-client-price').value = '';
+      renderNewClientColors();
+
+      const modal = document.getElementById('modal-new-client');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('new-client-name').focus(), 60);
+    };
+
+    window.closeNewClientModal = function() {
+      const modal = document.getElementById('modal-new-client');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderNewClientColors() {
+      document.getElementById('new-client-colors').innerHTML = COLOR_PALETTE.map(c => {
+        const selected = state.newClientColor === c.hex;
+        return `<button type="button" onclick="selectNewClientColor('${c.hex}')" title="${c.name}" style="background-color: ${c.hex};" class="w-7 h-7 rounded-full transition-transform ${selected ? 'ring-2 ring-offset-2 ring-indigo-600 scale-110' : 'hover:scale-105'}"></button>`;
+      }).join('');
+    }
+
+    window.selectNewClientColor = function(hex) {
+      state.newClientColor = hex;
+      renderNewClientColors();
+    };
+
+    let isCreatingClient = false;
+    window.handleCreateClient = async function(e) {
+      e.preventDefault();
+      if (isCreatingClient) return;
+      const name = document.getElementById('new-client-name').value.trim();
+      if (!name) return;
+
+      isCreatingClient = true;
+      const btn = document.getElementById('btn-create-client');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Creando...';
+
+      const newClient = {
+        name,
+        color: state.newClientColor,
+        status: 'Pendiente',
+        type: document.getElementById('new-client-type').value,
+        institution: '',
+        startDate: document.getElementById('new-client-start').value,
+        endDate: document.getElementById('new-client-end').value,
+        thesisDefense: '',
+        price: parsePrice(document.getElementById('new-client-price').value),
+        scale: '',
+        dimensions: '',
+        frameType: '',
+        baseType: '',
+        colorPalette: '',
+        materials: '',
+        specialMaterials: '',
+        specialTechniques: '',
+        customFields: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        let createdId = generateId();
+        if (currentUser && db && fs) {
+          const docRef = await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'clients'), newClient);
+          createdId = docRef.id;
+          if (!state.clients.some(c => c.id === createdId)) {
+            state.clients.unshift({ id: createdId, ...newClient });
+          }
+        } else {
+          state.clients.unshift({ id: createdId, ...newClient });
+          await saveLocalState();
+        }
+        closeNewClientModal();
+        renderSidebarClients();
+        openClientProfile(createdId);
+        showToast('Cliente creado correctamente');
+      } catch (err) {
+        console.error('Error creando cliente:', err);
+        showToast('Error al crear cliente', 'error');
+      } finally {
+        isCreatingClient = false;
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    };
+
+    // =========================================================================
+    // FICHA DEL CLIENTE Y GUARDADO AUTOMÁTICO
     // =========================================================================
     let autoSaveTimer = null;
     let hasUnsavedChanges = false;
@@ -67,9 +1880,8 @@
     }
 
     function collectCurrentClientFormData() {
-      const name = document.getElementById('client-name-input').value.trim();
       return {
-        name,
+        name: document.getElementById('client-name-input').value.trim(),
         status: document.getElementById('client-status-select').value || 'Pendiente',
         color: state.editingColor,
         type: document.getElementById('spec-type').value,
@@ -94,11 +1906,8 @@
     async function persistClientData(clientId, updatedData, { silent = false } = {}) {
       if (!clientId) return;
       if (!updatedData.name) {
-        if (silent) {
-          setAutoSaveUI('missing-name');
-        } else {
-          showToast('El nombre del cliente no puede estar vacío', 'error');
-        }
+        if (silent) setAutoSaveUI('missing-name');
+        else showToast('El nombre del cliente no puede estar vacío', 'error');
         return;
       }
 
@@ -107,11 +1916,11 @@
       const btn = document.getElementById('btn-save-client');
       if (!silent && btn) btn.disabled = true;
 
-      // Actualización inmediata en memoria para mantener calendario y lista al día
       const idx = state.clients.findIndex(c => c.id === clientId);
       if (idx !== -1) {
         state.clients[idx] = { ...state.clients[idx], ...updatedData };
       }
+      renderSidebarClients();
 
       try {
         if (currentUser && db && fs) {
@@ -119,16 +1928,13 @@
           await fs.updateDoc(docRef, updatedData);
         } else {
           await saveLocalState();
-          renderSidebarClients();
         }
         if (state.selectedClientId === clientId) {
           document.getElementById('mobile-header-title').textContent = updatedData.name;
           hasUnsavedChanges = false;
           setAutoSaveUI('saved');
         }
-        if (!silent) {
-          showToast('Cambios guardados y sincronizados con el calendario');
-        }
+        if (!silent) showToast('Cambios guardados y sincronizados');
       } catch (err) {
         console.error('Error guardando cliente:', err);
         if (!silent) showToast('Error al guardar cambios', 'error');
@@ -146,8 +1952,7 @@
       autoSaveTimer = setTimeout(() => {
         autoSaveTimer = null;
         if (state.activeView === 'client' && state.selectedClientId) {
-          const payload = collectCurrentClientFormData();
-          persistClientData(state.selectedClientId, payload, { silent: true });
+          persistClientData(state.selectedClientId, collectCurrentClientFormData(), { silent: true });
         }
       }, 700);
     }
@@ -181,13 +1986,118 @@
 
       state.activeView = 'client';
       state.selectedClientId = clientId;
-<!-- ... existing code ... -->
+      state.editingColor = client.color || COLOR_PALETTE[0].hex;
+      state.editingCustomFields = Array.isArray(client.customFields)
+        ? client.customFields.map(f => ({ label: f.label || '', value: f.value || '' }))
+        : [];
+      state.receiptFilter = 'Todos';
+
+      document.getElementById('view-calendar').classList.add('hidden');
+      document.getElementById('view-stats').classList.add('hidden');
+      document.getElementById('view-client').classList.remove('hidden');
+      document.getElementById('mobile-header-title').textContent = client.name;
+
+      document.getElementById('nav-calendar-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+      document.getElementById('nav-stats-btn').className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100';
+
+      // Rellenar campos
+      document.getElementById('client-name-input').value = client.name || '';
+      document.getElementById('client-status-select').value = client.status || 'Pendiente';
+      document.getElementById('spec-type').value = client.type || 'Universidad';
+      document.getElementById('spec-institution').value = client.institution || '';
+      document.getElementById('spec-startDate').value = client.startDate || '';
+      document.getElementById('spec-endDate').value = client.endDate || '';
+      document.getElementById('spec-thesisDefense').value = client.thesisDefense || '';
+      document.getElementById('spec-price').value = client.price || '';
+      document.getElementById('spec-scale').value = client.scale || '';
+      document.getElementById('spec-dimensions').value = client.dimensions || '';
+      document.getElementById('spec-frameType').value = client.frameType || '';
+      document.getElementById('spec-baseType').value = client.baseType || '';
+      document.getElementById('spec-colorPalette').value = client.colorPalette || '';
+      document.getElementById('spec-materials').value = client.materials || '';
+      document.getElementById('spec-specialMaterials').value = client.specialMaterials || '';
+      document.getElementById('spec-specialTechniques').value = client.specialTechniques || '';
+
+      updateClientDateBadge();
+      renderClientColorPresets();
+      renderCustomFields();
+      switchClientTab('specs');
+      updateTabCounts();
+      renderSidebarClients();
+      toggleSidebar(false);
+    };
+
+    window.updateClientDateBadge = function() {
+      const s = document.getElementById('spec-startDate').value;
+      const e = document.getElementById('spec-endDate').value;
+      document.getElementById('client-date-badge-text').textContent = (s || e)
+        ? `${formatDateShort(s)} → ${formatDateShort(e)}`
+        : 'Sin fechas';
+    };
+
+    function renderClientColorPresets() {
+      document.getElementById('client-color-presets').innerHTML = COLOR_PALETTE.map(c => {
+        const selected = state.editingColor === c.hex;
+        return `<button type="button" onclick="setClientColor('${c.hex}')" title="${c.name}" style="background-color: ${c.hex};" class="w-5 h-5 rounded-full transition-transform ${selected ? 'ring-2 ring-offset-2 ring-indigo-600 scale-115' : 'hover:scale-110'}"></button>`;
+      }).join('');
+    }
+
     window.setClientColor = function(color) {
       state.editingColor = color;
       renderClientColorPresets();
       scheduleAutoSave();
     };
-<!-- ... existing code ... -->
+
+    window.switchClientTab = function(tab) {
+      state.activeClientTab = tab;
+      ['specs', 'chat', 'receipts'].forEach(t => {
+        document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-50 text-indigo-700 shrink-0'
+          : 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 shrink-0';
+      });
+      if (tab === 'chat') renderChatMessages();
+      if (tab === 'receipts') renderReceiptsGallery();
+      refreshIcons();
+    };
+
+    function updateTabCounts() {
+      const cid = state.selectedClientId;
+      document.getElementById('tab-chat-count').textContent = (state.notesByClient[cid] || []).length;
+      document.getElementById('tab-receipts-count').textContent = (state.receiptsByClient[cid] || []).length;
+    }
+
+    // Casillas personalizadas
+    function renderCustomFields() {
+      const container = document.getElementById('custom-fields-container');
+      if (state.editingCustomFields.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">No hay casillas extras aún. Toca "Agregar nueva casilla" para crear una.</p>`;
+        return;
+      }
+      container.innerHTML = state.editingCustomFields.map((field, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="sm:col-span-4">
+            <input type="text" value="${escapeHtml(field.label)}" oninput="updateCustomField(${idx}, 'label', this.value)" placeholder="Nombre de la casilla (ej. Iluminación)" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold" />
+          </div>
+          <div class="sm:col-span-7">
+            <input type="text" value="${escapeHtml(field.value)}" oninput="updateCustomField(${idx}, 'value', this.value)" placeholder="Especificación o detalle..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs" />
+          </div>
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" onclick="removeCustomField(${idx})" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Quitar casilla">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    window.addCustomField = function() {
+      state.editingCustomFields.push({ label: '', value: '' });
+      renderCustomFields();
+    };
+
     window.updateCustomField = function(index, key, val) {
       if (state.editingCustomFields[index]) {
         state.editingCustomFields[index][key] = val;
@@ -205,11 +2115,388 @@
       if (!state.selectedClientId) return;
       clearTimeout(autoSaveTimer);
       autoSaveTimer = null;
-      const updatedData = collectCurrentClientFormData();
-      await persistClientData(state.selectedClientId, updatedData, { silent: false });
+      await persistClientData(state.selectedClientId, collectCurrentClientFormData(), { silent: false });
     };
-<!-- ... existing code ... -->
-    // Detectar cambios automáticamente en todos los campos de la ficha del cliente
+
+    window.confirmDeleteCurrentClient = function() {
+      const client = state.clients.find(c => c.id === state.selectedClientId);
+      if (!client) return;
+      openConfirmModal(
+        `¿Eliminar a "${client.name}"?`,
+        'Se borrarán sus especificaciones, notas del chat y comprobantes. Esta acción no se puede deshacer.',
+        async () => {
+          const cid = client.id;
+          hasUnsavedChanges = false;
+          clearTimeout(autoSaveTimer);
+          state.clients = state.clients.filter(c => c.id !== cid);
+          delete state.notesByClient[cid];
+          delete state.receiptsByClient[cid];
+
+          try {
+            if (currentUser && db && fs) {
+              await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'clients', cid));
+            } else {
+              await saveLocalState();
+            }
+            showToast('Cliente eliminado');
+            openCalendarView();
+          } catch (e) {
+            showToast('Error eliminando cliente', 'error');
+          }
+        }
+      );
+    };
+
+    // =========================================================================
+    // CHAT DE NOTAS E IMÁGENES
+    // =========================================================================
+    function renderChatMessages() {
+      const listEl = document.getElementById('chat-messages-list');
+      const notes = state.notesByClient[state.selectedClientId] || [];
+
+      if (notes.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 text-slate-400">
+            <i data-lucide="message-square-dashed" class="w-10 h-10 mb-2 opacity-50"></i>
+            <p class="text-xs font-medium">Aún no hay notas para este cliente.<br/>Escribe un mensaje o pega una captura abajo.</p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      listEl.innerHTML = notes.map(n => {
+        const dt = new Date(n.createdAt || Date.now());
+        const timeStr = dt.toLocaleDateString('es-VE', { day: '2-digit', month: 'short' }) + ' · ' + dt.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="flex justify-end group">
+            <div class="max-w-[85%] sm:max-w-[70%] bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-xs space-y-2">
+              ${n.image ? `<img onclick="openLightbox('${n.image}', '${escapeHtml(n.text || '')}')" src="${n.image}" alt="Imagen adjunta" class="rounded-xl max-h-64 object-cover cursor-pointer hover:opacity-95 transition-opacity" />` : ''}
+              ${n.text ? `<p class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(n.text)}</p>` : ''}
+              <div class="flex items-center justify-between gap-3 pt-0.5">
+                <span class="text-[10px] text-indigo-200">${timeStr}</span>
+                <button onclick="deleteChatNote('${n.id}')" class="opacity-70 hover:opacity-100 text-indigo-100 hover:text-rose-200 transition-opacity" title="Eliminar nota">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    window.handleChatImageSelect = async function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        state.chatPendingImage = await compressImageFile(file);
+        document.getElementById('chat-image-preview-thumb').src = state.chatPendingImage;
+        document.getElementById('chat-image-preview-bar').classList.remove('hidden');
+      } catch (err) {
+        showToast('No se pudo procesar la imagen', 'error');
+      }
+      e.target.value = '';
+    };
+
+    window.clearChatPendingImage = function() {
+      state.chatPendingImage = null;
+      document.getElementById('chat-image-preview-bar').classList.add('hidden');
+    };
+
+    window.handleChatKeydown = function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendChatMessage(e);
+      }
+    };
+
+    // Pegar imagen con Ctrl+V en el chat
+    document.addEventListener('paste', async (e) => {
+      if (state.activeView !== 'client' || state.activeClientTab !== 'chat') return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            try {
+              state.chatPendingImage = await compressImageFile(file);
+              document.getElementById('chat-image-preview-thumb').src = state.chatPendingImage;
+              document.getElementById('chat-image-preview-bar').classList.remove('hidden');
+              showToast('Imagen pegada lista para enviar');
+            } catch (err) {}
+          }
+          break;
+        }
+      }
+    });
+
+    window.handleSendChatMessage = async function(e) {
+      if (e) e.preventDefault();
+      const cid = state.selectedClientId;
+      if (!cid) return;
+
+      const input = document.getElementById('chat-text-input');
+      const text = input.value.trim();
+      const image = state.chatPendingImage;
+      if (!text && !image) return;
+
+      const noteObj = {
+        clientId: cid,
+        text,
+        image: image || null,
+        createdAt: Date.now()
+      };
+
+      input.value = '';
+      clearChatPendingImage();
+
+      try {
+        if (currentUser && db && fs) {
+          await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes'), noteObj);
+        } else {
+          if (!state.notesByClient[cid]) state.notesByClient[cid] = [];
+          state.notesByClient[cid].push({ id: generateId(), ...noteObj });
+          await saveLocalState();
+          renderChatMessages();
+          updateTabCounts();
+        }
+      } catch (err) {
+        showToast('Error al enviar la nota', 'error');
+      }
+    };
+
+    window.deleteChatNote = async function(noteId) {
+      const cid = state.selectedClientId;
+      if (!cid) return;
+      try {
+        if (currentUser && db && fs) {
+          await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId));
+        } else {
+          state.notesByClient[cid] = (state.notesByClient[cid] || []).filter(n => n.id !== noteId);
+          await saveLocalState();
+          renderChatMessages();
+          updateTabCounts();
+        }
+      } catch (err) {
+        showToast('Error al eliminar nota', 'error');
+      }
+    };
+
+    // =========================================================================
+    // COMPROBANTES DE PAGO Y CAPTURAS
+    // =========================================================================
+    window.handleUploadReceipts = async function(e) {
+      const files = Array.from(e.target.files || []);
+      const cid = state.selectedClientId;
+      if (!files.length || !cid) return;
+
+      const category = document.getElementById('receipt-category').value;
+      const caption = document.getElementById('receipt-caption').value.trim();
+
+      try {
+        for (const file of files) {
+          const compressed = await compressImageFile(file, 1100, 0.74);
+          const item = {
+            clientId: cid,
+            category,
+            caption,
+            image: compressed,
+            createdAt: Date.now()
+          };
+          if (currentUser && db && fs) {
+            await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'receipts'), item);
+          } else {
+            if (!state.receiptsByClient[cid]) state.receiptsByClient[cid] = [];
+            state.receiptsByClient[cid].unshift({ id: generateId(), ...item });
+          }
+        }
+        if (!(currentUser && db && fs)) {
+          await saveLocalState();
+          renderReceiptsGallery();
+          updateTabCounts();
+        }
+        document.getElementById('receipt-caption').value = '';
+        showToast(`${files.length === 1 ? 'Imagen cargada' : files.length + ' imágenes cargadas'}`);
+      } catch (err) {
+        showToast('Error al cargar imagen', 'error');
+      }
+      e.target.value = '';
+    };
+
+    window.setReceiptFilter = function(cat) {
+      state.receiptFilter = cat;
+      renderReceiptsGallery();
+    };
+
+    function renderReceiptsGallery() {
+      const filtersEl = document.getElementById('receipt-filters');
+      const galleryEl = document.getElementById('receipts-gallery');
+      const all = state.receiptsByClient[state.selectedClientId] || [];
+
+      filtersEl.innerHTML = RECEIPT_CATEGORIES.map(cat => {
+        const active = state.receiptFilter === cat;
+        return `
+          <button onclick="setReceiptFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = state.receiptFilter === 'Todos'
+        ? all
+        : all.filter(r => r.category === state.receiptFilter);
+
+      if (filtered.length === 0) {
+        galleryEl.innerHTML = `<p class="col-span-full text-center py-8 text-xs text-slate-400">No hay imágenes en esta categoría.</p>`;
+        return;
+      }
+
+      galleryEl.innerHTML = filtered.map(r => `
+        <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
+          <div onclick="openLightbox('${r.image}', '${escapeHtml((r.category || '') + (r.caption ? ' — ' + r.caption : ''))}')" class="aspect-square bg-slate-200 overflow-hidden cursor-pointer">
+            <img src="${r.image}" alt="${escapeHtml(r.caption || r.category)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+          </div>
+          <div class="p-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${escapeHtml(r.category || 'Captura')}</span>
+              ${r.caption ? `<p class="text-xs text-slate-700 font-medium mt-1 truncate">${escapeHtml(r.caption)}</p>` : ''}
+            </div>
+            <button onclick="deleteReceipt('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" title="Eliminar">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    window.deleteReceipt = async function(receiptId) {
+      const cid = state.selectedClientId;
+      if (!cid) return;
+      try {
+        if (currentUser && db && fs) {
+          await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'receipts', receiptId));
+        } else {
+          state.receiptsByClient[cid] = (state.receiptsByClient[cid] || []).filter(r => r.id !== receiptId);
+          await saveLocalState();
+          renderReceiptsGallery();
+          updateTabCounts();
+        }
+        showToast('Imagen eliminada');
+      } catch (err) {
+        showToast('Error al eliminar imagen', 'error');
+      }
+    };
+
+    // =========================================================================
+    // EXPORTAR E IMPORTAR RESPALDO (.JSON)
+    // =========================================================================
+    window.exportBackup = function() {
+      const payload = {
+        app: 'MaquetaStudio',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        clients: state.clients,
+        notesByClient: state.notesByClient,
+        receiptsByClient: state.receiptsByClient
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo_maquetas_${toDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado correctamente');
+    };
+
+    window.importBackup = async function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.clients)) throw new Error('Archivo inválido');
+
+        if (currentUser && db && fs) {
+          for (const c of data.clients) {
+            const { id, ...rest } = c;
+            const docRef = await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'clients'), rest);
+            const newId = docRef.id;
+            for (const n of (data.notesByClient?.[id] || [])) {
+              const { id: nid, ...nRest } = n;
+              await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes'), { ...nRest, clientId: newId });
+            }
+            for (const r of (data.receiptsByClient?.[id] || [])) {
+              const { id: rid, ...rRest } = r;
+              await fs.addDoc(fs.collection(db, 'artifacts', appId, 'users', currentUser.uid, 'receipts'), { ...rRest, clientId: newId });
+            }
+          }
+          showToast('Respaldo importado y subido a la nube');
+        } else {
+          state.clients = data.clients;
+          state.notesByClient = data.notesByClient || {};
+          state.receiptsByClient = data.receiptsByClient || {};
+          await saveLocalState();
+          renderSidebarClients();
+          openCalendarView();
+          showToast('Respaldo restaurado correctamente');
+        }
+      } catch (err) {
+        showToast('Error: archivo de respaldo inválido', 'error');
+      }
+      e.target.value = '';
+    };
+
+    // =========================================================================
+    // MODALES AUXILIARES (CONFIRMACIÓN Y LIGHTBOX)
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const freshBtn = okBtn.cloneNode(true);
+      okBtn.parentNode.replaceChild(freshBtn, okBtn);
+      freshBtn.addEventListener('click', async () => {
+        closeConfirmModal();
+        await onConfirm();
+      });
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    window.closeConfirmModal = function() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.openLightbox = function(src, caption = '') {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    };
+
+    window.closeLightbox = function() {
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // =========================================================================
+    // ESCUCHA GLOBAL DE GUARDADO AUTOMÁTICO Y PROTECCIÓN AL SALIR
+    // =========================================================================
     const clientViewEl = document.getElementById('view-client');
     ['input', 'change'].forEach(evtName => {
       clientViewEl.addEventListener(evtName, (e) => {
@@ -225,7 +2512,6 @@
       });
     });
 
-    // Aviso antes de cerrar o recargar la pestaña si hay cambios aún guardándose
     window.addEventListener('beforeunload', (e) => {
       if (hasUnsavedChanges || isSavingClient) {
         flushAutoSave();
@@ -235,9 +2521,8 @@
     });
 
     window.state = state;
-
     refreshIcons();
-    initFirebase();
+    initApp();
   </script>
 </body>
 </html>
